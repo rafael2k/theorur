@@ -1,5 +1,9 @@
-Unreleased
+0.7.0 (2026-12-27)
   Port the interface to GTK 4 and use GStreamer 1.x directly.
+  Discover V4L2 cameras and PulseAudio, ALSA and OSS audio inputs.
+  Offer compatible Vorbis sample rates and check audio settings before startup.
+  Support custom Icecast source usernames and direct TLS connections.
+  Update the Brazilian Portuguese translation and desktop launcher.
   Add local preview and recording without an Icecast connection.
   Read 0.6 profiles by key and save them only on request.
   Minimize to keep streaming while the window is out of the way.

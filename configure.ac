@@ -1,5 +1,5 @@
 AC_PREREQ([2.69])
-AC_INIT([theorur], [0.6j], [https://github.com/rafael2k/theorur/issues])
+AC_INIT([theorur], [0.7.0], [https://github.com/rafael2k/theorur/issues])
 AC_CONFIG_SRCDIR([theorur.c])
 AC_CONFIG_AUX_DIR([build-aux])
 AM_INIT_AUTOMAKE([foreign subdir-objects -Wall])
