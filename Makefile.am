@@ -16,11 +16,12 @@ AM_TESTS_ENVIRONMENT = export G_TEST_SRCDIR='$(abs_srcdir)';
 dist_man_MANS = man/theorur.1
 desktopdir = $(datadir)/applications
 dist_desktop_DATA = theorur.desktop
-dist_doc_DATA = README documentation/CHANGES documentation/README.en documentation/README.pt_BR trial-config.cfg
+nobase_dist_doc_DATA = README.md LICENSE trial-config.cfg documentation/CHANGES \
+    documentation/README.en documentation/README.pt_BR documentation/output.png
 ptbrdir = $(localedir)/pt_BR/LC_MESSAGES
 nodist_ptbr_DATA = theorur.mo
 CLEANFILES = theorur.mo
-EXTRA_DIST = LICENSE po/pt_BR.po po/POTFILES documentation/LICENSE documentation/slack-desc
+EXTRA_DIST = po/pt_BR.po po/POTFILES documentation/LICENSE documentation/slack-desc
 
 theorur.mo: $(srcdir)/po/pt_BR.po
 	$(AM_V_GEN)$(MSGFMT) --check -o $@ $<
