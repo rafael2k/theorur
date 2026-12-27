@@ -1,19 +1,21 @@
-.\" Process this file with
-.\" groff -man -Tascii foo.1
-.\"
-.TH THEORUR 1 "August 2005" UNIX "User Manuals"
+.TH THEORUR 1 "December 2026" "Theorur" "User Manuals"
 .SH NAME
-theorur \- A simple frontend for ogg/theora streaming
-
-
+theorur \- stream live video to Icecast and record locally
+.SH SYNOPSIS
+.B theorur
 .SH DESCRIPTION
-\fBTheorur\fP is a graphical interface written in GTK+2 for ogg/theora streaming.
-
-.SH SEE ALSO
-.BR dvgrab (1), ffmpeg2theora (1), oggfwd (1)
-.br
-
-
+.B Theorur
+is a GTK 4 application that uses GStreamer to capture audio and video.
+It supports Ogg with Theora and Vorbis, and WebM with VP8 and Vorbis.
+.PP
+Leave the server blank for local preview and recording.
+Select an input on the Capture page and choose a format on the Output page.
+Press Start to begin and Stop to finish.
+.PP
+The Open and Save buttons read and write Theorur configuration files.
+These files contain the source password in plain text.
+.PP
+The legacy options for selecting a gst-launch version have been removed.
 .SH AUTHOR
 .nf
 theorur was written by Rafael Diniz <rafael@riseup.net>.
@@ -41,7 +43,7 @@ notice are preserved on all copies.
 
 Theorur source code is free software; you can redistribute it and/or
 modify it under the terms of the GNU Public License as published by
-the Free Software Foundation; either version 2 of the License, or (at
+the Free Software Foundation; either version 3 of the License, or (at
 your option) any later version.
 
 Theorur source code is distributed in the hope that it will be useful,
@@ -57,5 +59,5 @@ USA.
 .SH AVAILABILITY
 
 The most recent version of \fITheorur\fR can be obtained from its
-homepage at \fIhttp://theorur.sarava.org\fR.
+homepage at \fIhttps://github.com/rafael2k/theorur\fR.
 

@@ -1,4 +1,4 @@
-Theorur - uma interface grafica escrita em gtk2 para streaming de video para servidores icecast2.
+Theorur
 Copyright (C) 2006-2014 Rafael Diniz
  
     Theorur is free software: you can redistribute it and/or modify
@@ -14,35 +14,43 @@ Copyright (C) 2006-2014 Rafael Diniz
     You should have received a copy of the GNU General Public License
     along with Theorur.  If not, see <http://www.gnu.org/licenses/>.
 
+O Theorur transmite áudio e vídeo para o Icecast e permite gravar localmente.
+Requer GTK 4.10 ou superior, GLib 2.74 ou superior e GStreamer 1.18 ou
+superior com os conjuntos de plugins base e good. Consulte a lista de
+pacotes do Debian no README principal.
 
-Este eh o theorur (pronuncia-se theorur, como em goiania), uma interface 
-grafica para streaming em ogg/theora desenvolvida por Rafael Diniz.
+Para compilar a partir do Git, execute
 
-Pre-requisitos:
-- gtk2,
-- gst-launch (parte do gstreamer 0.10),
-- killall (mata processos por nome),
-- linux 2.4 ou superior e provavelmente qualquer sistema BSD recente (incluindo OpenBSD, NetBSD, FreeBSD,
-Solaris e MacOS X).
+    autoreconf -fi
+    ./configure
+    make
+    make check
+    ./theorur
 
-Para compilar o programa, digite:
-$ ./configure --prefix=/usr
-$ make
-e para instalar, como root:
-# make install
-ou, se voce usa Slackware, crie um pacote (como root):
-# make make_pkg
-e instale ou atualize usando
-# make install_pkg
-ou
-# make upgrade_pkg
+Para instalar, use make install. Os pacotes gerados com make dist já
+incluem o configure e dispensam a etapa autoreconf.
 
+Captura e transmissão
+---------------------
+A entrada Test gera uma bola em movimento e pulsos de áudio. Para ver
+a prévia local, deixe o servidor em branco e clique em Iniciar.
+Para transmitir, informe servidor, porta, ponto de montagem e senha
+da fonte. Os perfis 0.6 podem ser abertos pelo botão Abrir configuração.
+A senha é gravada em texto simples ao salvar um perfil. Mantenha-o privado.
 
-Para executar o programa, digite:
-$ theorur
+Em Captura, selecione a câmera V4L2 e o dispositivo de áudio ALSA ou
+PulseAudio. Use dimensões como 640x480 e taxas como 30 ou 30000/1001.
+As entradas experimentais FireWire DV, Blackmagic DeckLink e DVB
+(H.264 e AAC LATM em /tmp/fifo.ts) podem exigir os conjuntos de plugins
+bad e libav e drivers específicos.
 
-Qualquer problema, mande um email para:
-rafael@riseup.net
+Gravação
+--------
+Em Saída, escolha o formato e um novo nome de arquivo. A gravação
+codificada inclui áudio e vídeo. O vídeo bruto contém quadros I420 sem
+cabeçalho no tamanho e na taxa selecionados e pode ocupar muito espaço.
+O programa preserva arquivos existentes. A reconexão automática tenta
+novamente após cinco segundos e adiciona data e hora aos nomes dos arquivos.
 
-_A Revolu��o ser� transmitida pela Internet_
-Saia da Internet, vejo voc� nas ruas!
+A Revolução será transmitida pela Internet
+Saia da Internet, vejo você nas ruas!

@@ -1,3 +1,10 @@
+Unreleased
+  Port the interface to GTK 4 and use GStreamer 1.x directly.
+  Add local preview and recording without an Icecast connection.
+  Read 0.6 profiles by key and save them only on request.
+  Minimize to keep streaming while the window is out of the way.
+  Use Autoconf and Automake with make check and staged installs.
+
 0.6:
   Complete rewrite of the streaming engine. 
   Theorur now uses gstreamer. 

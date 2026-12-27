@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Theorur
+Comment=Stream live video to Icecast
+Comment[pt_BR]=Transmita vídeo ao vivo para o Icecast
+Icon=camera-video
+Exec=theorur
+Categories=AudioVideo;Video;GTK;
+Terminal=false

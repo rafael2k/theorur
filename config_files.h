@@ -1,29 +1,21 @@
-/*  Copyright (C) 2006-2014 Rafael Diniz <rafael@riseup.net> 
+/* Copyright (C) 2006-2014 Rafael Diniz
+ * SPDX-License-Identifier: GPL-3.0-or-later */
+#pragma once
 
-    This file is part of Theorur.
-    Theorur is GUI for video streaming.
+#include <gio/gio.h>
 
-    Theorur is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+/* Keep the on-disk order for older versions that read fields by position. */
+typedef enum {
+    SERVER, PORT, MOUNTPOINT, PASSWORD, ENCODED_FILE, RAW_FILE,
+    STREAM_NAME, DESCRIPTION, URL, GENRE, AUDIO_BITRATE, VIDEO_BITRATE,
+    INPUT, FORMAT, CHANNELS, SAMPLE_RATE, FPS, SIZE, VIDEO_DEVICE,
+    AUDIO_DEVICE, PUBLIC, ADD_DATE, RECONNECT, PREVIEW, N_FIELDS
+} Field;
 
-    Theorur is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+extern const char *const inputs[];
+extern const char *const formats[];
+extern const char *const channels[];
 
-    You should have received a copy of the GNU General Public License
-    along with Theorur.  If not, see <http://www.gnu.org/licenses/>.
-
- */
-
-#ifndef __CONFIG_FILES_H__
-#define __CONFIG_FILES_H__
-
-/* writes theorur config file to disk. if opt != 0, save in path, else, save in theorur config directory */
-gboolean theorur_config_store( char opt, char *save_path);
-
-gboolean theorur2theoracmd_cfg();
-
-#endif
+GStrv config_new(void);
+GStrv config_load(GFile *file, GError **error);
+gboolean config_save(GStrv values, GFile *file, GError **error);

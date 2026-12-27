@@ -5,321 +5,255 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Theorur 0.5.3\n"
+"Project-Id-Version: Theorur 0.6j\n"
 "Report-Msgid-Bugs-To: Rafael Diniz <rafael@riseup.net>\n"
-"POT-Creation-Date: 2006-02-22 20:04+0000\n"
-"PO-Revision-Date: 2007-06-16 01:14-0200\n"
+"POT-Creation-Date: 2026-12-27 00:10+0000\n"
+"PO-Revision-Date: 2026-12-27 00:00+0000\n"
 "Last-Translator: Rafael Diniz <rafael@riseup.net>\n"
 "Language-Team: Rafael Diniz <rafael@riseup.net>\n"
+"Language: pt_BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
 
-#: config_files.c:217 theorur.c:266 theorur.c:268
-msgid "IEEE1394 - digital input"
-msgstr "IEEE1394 - entrada digital"
+#: config_files.c:43
+msgid "Configuration must be UTF-8 text."
+msgstr "A configuração precisa estar em UTF-8."
 
-#: config_files.c:223 config_files.c:257 config_files.c:262 theorur.c:364
-msgid "don't change"
-msgstr "nao mudar"
+#: config_files.c:56
+msgid "Expected a key=value line."
+msgstr "Esperava-se uma linha no formato chave=valor."
 
-#: config_files.c:251 config_files.c:290 config_files.c:325 theorur.c:429
-msgid "yes"
-msgstr "sim"
+#: config_files.c:81
+msgid "Unsupported Theorur configuration."
+msgstr "Configuração do Theorur não suportada."
 
-#: interface.c:85
-msgid "-->    Command     <--\n"
-msgstr "-->    Comando     <--\n"
-
-#: interface.c:87
-msgid ""
-"\n"
-"--> Streaming command output <--\n"
-msgstr ""
-"\n"
-"--> Saida do comando da transmissao <--\n"
-
-#: interface.c:112
-msgid "Streaming off"
-msgstr "Transmissao desligada"
-
-#: interface.c:250 theorur.c:156
-msgid "Streaming Status: Stopped"
-msgstr "Estado da Transmissao: Parada"
-
-#: interface.c:257
-msgid "Streaming Status: Started"
-msgstr "Estado da Transmissao: Iniciada"
-
-#: interface.c:352
+#: config_files.c:93
 #, c-format
-msgid ""
-"Theorur needed commands not found!\n"
-"Download them."
-msgstr ""
-"Comandos necessarios ao theorur nao encontrados!\n"
-"Baixe-os."
+msgid "Line break in field %s."
+msgstr "Quebra de linha no campo %s."
 
-#: interface.c:354
-#, c-format
-msgid ""
-"Don't you know you should have the fucking dvgrab, ffmpeg2theora and "
-"oggfwd_im to run this shit!!\n"
-"Get them\n"
-msgstr ""
-"Puta vida, caraio, se num tah ligado que\n"
-"vc tem que ter o dvgrab, ffmpeg2theora e o oggfwd_im\n"
-"pra rodar essa merda??\n"
+#: interface.c:88
+msgid "Configuration loaded"
+msgstr "Configuração carregada"
 
-#: interface.c:358 theorur.c:197
-msgid "Close"
-msgstr "Fechar"
+#: interface.c:92
+msgid "Configuration saved"
+msgstr "Configuração salva"
 
-#: interface.c:359
-msgid "Error"
-msgstr "Erro"
+#: interface.c:98
+msgid "Choose a local file."
+msgstr "Escolha um arquivo local."
 
-#: interface.c:378 theorur.c:154
-msgid "Show Details"
-msgstr "Mostrar Detalhes"
+#: interface.c:153
+msgid "Cancel"
+msgstr "Cancelar"
 
-#: interface.c:385
-msgid "Hide Details"
-msgstr "Esconder Detalhes"
+#: interface.c:153
+msgid "Minimize"
+msgstr "Minimizar"
 
-#: theorur.c:152
-msgid "Start Streaming"
-msgstr "Iniciar Transmissao"
+#: interface.c:153
+msgid "Stop and quit"
+msgstr "Parar e sair"
 
-#: theorur.c:153
-msgid "Stop Streaming"
-msgstr "Parar Transmissao"
+#: interface.c:154
+msgid "Stop the stream?"
+msgstr "Parar a transmissão?"
 
-#: theorur.c:171
-msgid "File"
-msgstr "Arquivo"
+#: interface.c:195
+msgid "Choose recording file"
+msgstr "Escolha o arquivo de gravação"
 
-#: theorur.c:172
-msgid "Open Configuration"
-msgstr "Abrir Configuracao"
+#: interface.c:210
+msgid "Icecast"
+msgstr "Icecast"
 
-#: theorur.c:173
-msgid "Save Configuration"
-msgstr "Salvar Configuracao"
+#: interface.c:211
+msgid "Server"
+msgstr "Servidor"
 
-#: theorur.c:174
-msgid "Quit and don't stop streaming"
-msgstr "Sair sem desligar a transmissao"
+#: interface.c:212
+msgid "Leave blank for local use"
+msgstr "Deixe em branco para uso local"
 
-#: theorur.c:175
-msgid "Quit"
-msgstr "Sair"
+#: interface.c:213
+msgid "Port"
+msgstr "Porta"
 
-#: theorur.c:184
-msgid "Help"
-msgstr "Ajuda"
+#: interface.c:214
+msgid "Mount point"
+msgstr "Ponto de montagem"
 
-#: theorur.c:185
-msgid "About"
-msgstr "Sobre"
+#: interface.c:215
+msgid "Source password"
+msgstr "Senha da fonte"
 
-#: theorur.c:194
-#, c-format
-msgid ""
-"Theorur version: %s\n"
-"Software written by Rafael Diniz\n"
-"License: GNU Public License v2"
-msgstr ""
-"Versao do Theorur: %s\n"
-"Programa escrito por Rafael Diniz\n"
-"Licenca: GNU GPL v2"
+#: interface.c:216
+msgid "Reconnect automatically"
+msgstr "Reconectar automaticamente"
 
-#: theorur.c:198
+#: interface.c:217
+msgid "Saved profiles include the password in plain text."
+msgstr "Os perfis salvos incluem a senha em texto simples."
+
+#: interface.c:223
+msgid "Capture"
+msgstr "Captura"
+
+#: interface.c:224
+msgid "Input"
+msgstr "Entrada"
+
+#: interface.c:225
+msgid "Video device"
+msgstr "Dispositivo de vídeo"
+
+#: interface.c:226
+msgid "Audio device"
+msgstr "Dispositivo de áudio"
+
+#: interface.c:227
+msgid "Video size"
+msgstr "Tamanho do vídeo"
+
+#: interface.c:228
+msgid "Frames per second"
+msgstr "Quadros por segundo"
+
+#: interface.c:229
+msgid "Audio channels"
+msgstr "Canais de áudio"
+
+#: interface.c:230
+msgid "Sample rate (Hz)"
+msgstr "Taxa de amostragem (Hz)"
+
+#: interface.c:231
+msgid "Show preview"
+msgstr "Mostrar prévia"
+
+#: interface.c:234
+msgid "Output"
+msgstr "Saída"
+
+#: interface.c:235
+msgid "Format"
+msgstr "Formato"
+
+#: interface.c:236
+msgid "Video (kbit/s)"
+msgstr "Vídeo (kbit/s)"
+
+#: interface.c:237
+msgid "Audio (kbit/s)"
+msgstr "Áudio (kbit/s)"
+
+#: interface.c:238
+msgid "Recording"
+msgstr "Gravação"
+
+#: interface.c:239
+msgid "Raw video (I420)"
+msgstr "Vídeo bruto (I420)"
+
+#: interface.c:240
+msgid "Add date and time to filenames"
+msgstr "Adicionar data e hora aos nomes dos arquivos"
+
+#: interface.c:242
+msgid "Directory"
+msgstr "Diretório"
+
+#: interface.c:243
+msgid "Stream name"
+msgstr "Nome da transmissão"
+
+#: interface.c:244
+msgid "Description"
+msgstr "Descrição"
+
+#: interface.c:245
+msgid "Genre"
+msgstr "Gênero"
+
+#: interface.c:246
+msgid "Website"
+msgstr "Site"
+
+#: interface.c:247
+msgid "List in the public directory"
+msgstr "Listar no diretório público"
+
+#: interface.c:262
+msgid "Open configuration"
+msgstr "Abrir configuração"
+
+#: interface.c:265
+msgid "Save configuration"
+msgstr "Salvar configuração"
+
+#: interface.c:267
 msgid "About Theorur"
 msgstr "Sobre o Theorur"
 
-#: theorur.c:205
-msgid ""
-"Streaming is running.\n"
-"Do you want to kill the streaming?\n"
-msgstr ""
-"A Transmissao esta rodando.\n"
-"Voce quer que o ela seja desligada?\n"
+#: interface.c:292
+msgid "Details"
+msgstr "Detalhes"
 
-#: theorur.c:206
-msgid "Yes"
-msgstr "Sim"
+#: interface.c:304
+msgid "Ready"
+msgstr "Pronto"
 
-#: theorur.c:207
-msgid "No"
-msgstr "Nao"
+#: interface.c:310
+msgid "Start"
+msgstr "Iniciar"
 
-#: theorur.c:209
-msgid "Streaming is running"
-msgstr "Transmissao sendo executada"
+#: interface.c:311
+msgid "Stop"
+msgstr "Parar"
 
-#: theorur.c:220
-msgid "Open File"
-msgstr "Abrir Arquivo"
+#: pipeline.c:61
+msgid "Enter a port from 1 to 65535 and a mount point."
+msgstr "Informe uma porta de 1 a 65535 e um ponto de montagem."
 
-#: theorur.c:221
-msgid "Save File"
-msgstr "Salvar Arquivo"
+#: pipeline.c:66
+msgid "Choose a server, a recording file or a preview."
+msgstr "Escolha um servidor, um arquivo de gravação ou uma prévia."
 
-#: theorur.c:225 theorur.c:260
-msgid "Local Dump File (Encoded)"
-msgstr "Arquivo de Dump Local (Comprimido)"
+#: pipeline.c:78
+msgid "Check the video size, frame rate, audio settings and bitrates."
+msgstr "Confira o tamanho do vídeo, os quadros por segundo, o áudio e as taxas de bits."
 
-#: theorur.c:226 theorur.c:261
-msgid "Local Dump File (Raw)"
-msgstr "Arquivo de Dump Local (Bruto)"
+#: pipeline.c:101
+msgid "Unknown input."
+msgstr "Entrada desconhecida."
 
-#: theorur.c:225
-msgid "Add date to local dump filename? "
-msgstr "Acrescentar a data ao nome do arquivo de dump? "
+#: theorur.c:42
+msgid "Reconnecting in 5 seconds…"
+msgstr "Reconectando em 5 segundos…"
 
-#: theorur.c:230
-msgid "Automatically reconnect? "
-msgstr "Reconectar automaticamente? "
+#: theorur.c:47
+msgid "Stopped"
+msgstr "Parado"
 
-#: theorur.c:235
-msgid "Server Options"
-msgstr "Opcoes do Servidor"
+#: theorur.c:73
+msgid "Streaming"
+msgstr "Transmitindo"
 
-#: theorur.c:236
-msgid "Audio/Video Options"
-msgstr "Opcoes de Audio/Video"
+#: theorur.c:73
+msgid "Running locally"
+msgstr "Executando localmente"
 
-#: theorur.c:237
-msgid "Streaming Description"
-msgstr "Descricao da Transmissao"
+#: theorur.c:96
+msgid "Starting…"
+msgstr "Iniciando…"
 
-#: theorur.c:245
-msgid "Server: "
-msgstr "Servidor: "
+#: theorur.c:103
+msgid "Could not start the pipeline."
+msgstr "Não foi possível iniciar o fluxo de mídia."
 
-#: theorur.c:247
-msgid "Port: "
-msgstr "Porta: "
-
-#: theorur.c:249
-msgid "Mount Point: "
-msgstr "Ponto de Montagem: "
-
-#: theorur.c:251
-msgid "Password: "
-msgstr "Senha: "
-
-#: theorur.c:262
-msgid "Input Type: "
-msgstr "Tipo de Entrada: "
-
-#: theorur.c:265
-msgid "V4L - analog input"
-msgstr "V4L - entrada analogica"
-
-#: theorur.c:270
-msgid "Audio SampleRate: "
-msgstr "Taxa de Amostragem do Audio: "
-
-#: theorur.c:282
-msgid "Video Size: "
-msgstr "Tamanho do Video: "
-
-#: theorur.c:314
-msgid "Number of audio channels: "
-msgstr "Numero de canais de audio: "
-
-#: theorur.c:322
-msgid "Video Quality: "
-msgstr "Qualidade do Video: "
-
-#: theorur.c:340
-msgid "Audio Quality: "
-msgstr "Qualidade do Audio: "
-
-#: theorur.c:361
-msgid "Video FPS: "
-msgstr "FPS do Video: "
-
-#: theorur.c:398
-msgid "V4L Device Input: "
-msgstr "Dispositivo de Entrada V4L: "
-
-#: theorur.c:414
-msgid "Streaming Name: "
-msgstr "Nome da Transmissao: "
-
-#: theorur.c:416
-msgid "URL: "
-msgstr "URL: "
-
-#: theorur.c:418
-msgid "Description: "
-msgstr "Descricao: "
-
-#: theorur.c:420
-msgid "Genre: "
-msgstr "Genero: "
-
-#: theorur.c:426
-msgid "Public: "
-msgstr "Publica: "
-
-#: theorur.c:430
-msgid "no"
-msgstr "nao"
-
-#: theorur.c:439
-msgid ""
-"Theorur - A graphical user interface for theora streaming\n"
-"The Revolution will be streamed!"
-msgstr ""
-"Theorur - Uma interface grafica para streaming em Ogg/Theora\n"
-"A Revolucao esta sendo transmitida pela Internet!"
-
-#: tooltips.c:42
-msgid ""
-"Field that indicates the name of the server.\n"
-"Eg: orelha2.radiolivre.org"
-msgstr ""
-"Campo que indica o nome do servidor.\n"
-"Ex: orelha2.radiolivre.org"
-
-#: tooltips.c:43
-msgid ""
-"Field that indicates the server port that you'll connect.\n"
-"Eg: 8000"
-msgstr ""
-"Campo que indica a porta do servidor na qual voce ira se conectar.\n"
-"Ex: 8000"
-
-#: tooltips.c:44
-msgid ""
-"Field that indicates the mount point for the stream.\n"
-"Eg: tvxiado.ogg\n"
-" Remember to put a \".ogg\" at the end of the mountpoint!"
-msgstr ""
-"Campo que indica o ponto de montagem para o stream.\n"
-"Ex: tvxiado.ogg\n"
-" Lembre-se de colocar um \".ogg\" no final do ponto de montagem! "
-
-#: tooltips.c:45
-msgid ""
-"Field that indicates the password for the stream, provided by the server "
-"administrator."
-msgstr ""
-"Campo que indica a senha do stream, fornecida pelo administrador do servidor."
-
-#: tooltips.c:47
-msgid ""
-"If you want to stream from a ieee1394 device (dv) this option will have no "
-"use (dvgrab will take care of dv capture). \n"
-"If you want to stream from a Video4Linux device, set this option to the "
-"apropriate v4l device."
-msgstr ""
-"Se voce quer transmitir a partir de um dispositivo ieee1394 (dv) esta opcao nao "
-"tera nenhum uso (o dvgrab ira tomar conta da captura dv). \n"
-"Se voce quer transmitir a partir de um dispositivo Video4Linux, acerte essa opcao "
-"para o dispositivo v4l apropriado."
+#: theorur.c:130
+msgid "Stopping…"
+msgstr "Parando…"

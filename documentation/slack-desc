@@ -9,7 +9,7 @@
 theorur: theorur (streaming tool)
 theorur:
 theorur: Theorur is a live audio/video streaming client tool for icecast2
-theorur: servers written using GTK+2.
+theorur: servers written using GTK 4 and GStreamer.
 theorur:
 theorur:
 theorur:

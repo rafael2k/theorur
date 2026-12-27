@@ -1,4 +1,4 @@
-Theorur - a gtk2 interface for video streaming to icecast2 servers
+Theorur
 Copyright (C) 2006-2014  Rafael Diniz
 
     Theorur is free software: you can redistribute it and/or modify
@@ -14,34 +14,31 @@ Copyright (C) 2006-2014  Rafael Diniz
     You should have received a copy of the GNU General Public License
     along with Theorur.  If not, see <http://www.gnu.org/licenses/>.
 
+Theorur streams to Icecast using GTK 4.10+, GLib 2.74+ and GStreamer 1.18+.
+See the top-level README for build instructions. The base and good plugin
+sets supply the encoders, muxers and Icecast sink. Install a video sink
+for previews and the appropriate capture plugin for your device.
 
-This is theorur, a GUI for ogg/theora streaming, developed by Rafael Diniz.
+Capture
+-------
+Test generates a moving ball and audio ticks. V4L2 uses ALSA or PulseAudio.
+Set the video device and audio input on the Capture page. Frame rates may
+be integers or fractions such as 30000/1001. Enter sizes as 640x480.
 
-Requirements:
-- gtk2,
-- gst-launch (part of gstreamer 0.10),
-- killall (kill processes by name),
-- linux 2.4 or greater and probably any recent BSD system (including OpenBSD, NetBSD, FreeBSD, 
-Solaris and MacOS X).
+Experimental inputs include FireWire DV, Blackmagic DeckLink and DVB
+(H.264 and LATM AAC transport stream at /tmp/fifo.ts). These may require
+the bad and libav plugin sets and device-specific drivers.
 
-Compiling:
-$ ./configure --prefix=/usr
-$ make
-Installing, as root:
-# make install
-or, if you use Slackware, create a package (as root):
-# make make_pkg
-and install or upgrade:
-# make install_pkg
-or
-# make upgrade_pkg
+Output
+------
+Choose a new recording filename under Output. Encoded recordings include
+both video and audio. Raw recordings contain headerless I420 frames at
+the selected dimensions and frame rate. These files can grow quickly.
+Existing files are never overwritten. Automatic reconnect retries after
+five seconds and adds timestamps to recording names to preserve each take.
 
+To create a Slackware package, configure with --prefix=/usr and run
+make make_pkg with the Slackware packaging tools installed.
 
-to run, type:
-$ theorur
-
-Any trouble, email-me:
-rafael@riseup.net
-
-_The Revolution will be Streamed_
+The Revolution will be Streamed
 Get off the internet, I'll see you in the streets!

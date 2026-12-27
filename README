@@ -1,3 +1,42 @@
-please read documentation/README.*
-por favor leia documentation/README.*
+Theorur
+-------
 
+Theorur streams live audio and video to Icecast and records locally.
+It uses GTK 4 and GStreamer 1.x and supports Ogg/Theora/Vorbis and
+WebM/VP8/Vorbis.
+
+Building from Git
+-----------------
+
+On Debian 13, install the build tools, headers and runtime plugins with
+
+    sudo apt install build-essential autoconf automake pkg-config gettext \
+        libgtk-4-dev libgstreamer1.0-dev gstreamer1.0-plugins-base \
+        gstreamer1.0-plugins-good gstreamer1.0-x gstreamer1.0-alsa
+
+Then run
+
+    autoreconf -fi
+    ./configure
+    make
+    make check
+    ./theorur
+
+Release archives from make dist include configure. Skip autoreconf there.
+Use make install to install under /usr/local, or configure with --prefix=/usr
+for a system package. Staged installs support DESTDIR.
+
+First stream
+------------
+
+The defaults use a test pattern. Leave the server empty and press Start for
+a local preview. To broadcast, enter your Icecast server, port, mount point
+and source password. Choose the matching format in Output. Stop ends the
+current session. Minimize keeps it running.
+
+Open loads an existing 0.6 profile, including ~/.theorur/theorur.cfg.
+Save writes a profile only when requested. Profiles contain the password
+in plain text. Keep them private.
+
+See documentation/README.en for capture and recording details.
+Em português, consulte documentation/README.pt_BR.

@@ -1,411 +1,320 @@
-/*  Copyright (C) 2006-2014 Rafael Diniz <rafael@riseup.net> 
-
-    This file is part of Theorur.
-    Theorur is GUI for video streaming.
-
-    Theorur is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    Theorur is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with Theorur.  If not, see <http://www.gnu.org/licenses/>.
-
- */
-
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <unistd.h>
-#include <libintl.h>
-#include <sys/types.h>
-#include <sys/wait.h>
-#include <dirent.h>
-#include <signal.h>
-
-#include <gtk/gtk.h>
-
-#include "global.h"
-#include "constants.h"
-#include "config_files.h"
+/* Copyright (C) 2006-2014 Rafael Diniz
+ * SPDX-License-Identifier: GPL-3.0-or-later */
 #include "interface.h"
+#include <glib/gi18n.h>
 
-#ifdef FUNNY
-#define FUN 1
-#else 
-#define FUN 0
-#endif
-
-/* callback that start streaming */
-void theorur_start( GtkWidget *widget, gpointer data) {
-  char foo, theorur_output[4096];
-
-  /* if the first caracter of shared area is 1, means that the streaming is running and we cannot start another streaming instance */
-  sscanf((char *) shared_area, "%c", &foo);
-  if (foo == '1')
-    return;
-
-
-  /* call the function that load the values from widgets and save to the theorur config file */
-  theorur_config_store(1, NULL);
-  /* call the function that translate the theorur config file to the theora command */
-  theorur2theoracmd_cfg();
-
-  if ((pid = fork()) == -1) {
-    printf("Fork error! God save the queen!\n");
-    gtk_main_quit();
-  }
-  
-  if (!pid) {
-    /* streaming started */
-    sprintf ((char *) shared_area, "11");
-    system(theorur_cmd);
-    /* if the system() returns, this means that the streaming stopped */
-    sprintf ((char *) shared_area, "01");
-    _exit(-1);
-  }
-
-  strcpy(theorur_output, gettext("-->    Command     <--\n"));
-  strcat(theorur_output, theorur_cmd);
-  strcat(theorur_output, gettext("\n--> Streaming command output <--\n") );
-
-  gtk_text_buffer_set_text (buffer, theorur_output , strlen(theorur_output));
-  
-  /* print the streaming command output for the first time */
-  usleep(200000);
-  text_box_loop (1); 
-}
-
-/* callback that stop darkice */
-void theorur_stop( GtkWidget *widget, gpointer data ){
-  char out[32];
-  char kill_cmd[128];
-
-  reconnect_flag = 0;
-  
-  sprintf(kill_cmd, "killall %s > /dev/null 2>&1", gst_launch_cmd);
-  system(kill_cmd);
-
-  sprintf(kill_cmd, "killall -9 %s > /dev/null 2>&1", gst_launch_cmd);
-  system(kill_cmd);
-
-  text_box_loop (0); 
-  
-  strcpy(out, gettext("Streaming off.") );
-  gtk_text_buffer_set_text (buffer, out, strlen(out));
-  
-}
-
-void theorur_put_in_box ( GtkWidget *widget, gpointer data ) {
-  FILE *f_theorur_cfg;
-  char *theorur_path;
-  char foo[256] = {0};
-  char server[256] = {0};
-  char port[128] = {0};
-  char mountpoint[128] = {0};
-  char pass[128] = {0};
-  char localdump_enc[256] = {0};
-  char localdump_raw[256] = {0};
-  char streamname[128] = {0};
-  char description[256] = {0};
-  char url[256] = {0};
-  char genre[128] = {0};
-  char aquality[128] = {0};
-  char vquality[128] = {0};
-  char input[128] = {0};
-  char streamingtype[128] = {0};
-  char achannel[128] = {0};
-  char asamplerate[128] = {0};
-  char vfps[128] = {0};
-  char vsize[128] = {0};
-  char v4ldevice[128] = {0};
-  char adevice[128] = {0};
-  char public[128] = {0};
-  char adddate;
-  char reconnect;
-  char showpreview;
-  DIR *directory;
-
-  theorur_path = (char *) gtk_file_selection_get_filename (GTK_FILE_SELECTION (file_open));
-  
-  if ( (directory = opendir(theorur_path))) {
-    printf("Error: %s is a directory\n", theorur_path);
-    closedir (directory);
-    return;
-  }
-
-  if (!(f_theorur_cfg = fopen(theorur_path, "r"))) {
-    printf("Error: Cannot open %s\n", theorur_path);
-    return;
-  }
-  
-  fscanf(f_theorur_cfg, "%[^=]=%[^\n]\n", foo, server);
-  fscanf(f_theorur_cfg, "%[^=]=%[^\n]\n", foo, port);
-  fscanf(f_theorur_cfg, "%[^=]=%[^\n]\n", foo, mountpoint);
-  fscanf(f_theorur_cfg, "%[^=]=%[^\n]\n", foo, pass);
-  fscanf(f_theorur_cfg, "%[^=]=%[^\n]\n", foo, localdump_enc);
-  fscanf(f_theorur_cfg, "%[^=]=%[^\n]\n", foo, localdump_raw);
-  fscanf(f_theorur_cfg, "%[^=]=%[^\n]\n", foo, streamname);
-  fscanf(f_theorur_cfg, "%[^=]=%[^\n]\n", foo, description);
-  fscanf(f_theorur_cfg, "%[^=]=%[^\n]\n", foo, url);
-  fscanf(f_theorur_cfg, "%[^=]=%[^\n]\n", foo, genre);
-  fscanf(f_theorur_cfg, "%[^=]=%[^\n]\n", foo, aquality);
-  fscanf(f_theorur_cfg, "%[^=]=%[^\n]\n", foo, vquality);
-  fscanf(f_theorur_cfg, "%[^=]=%[^\n]\n", foo, input);
-  fscanf(f_theorur_cfg, "%[^=]=%[^\n]\n", foo, streamingtype);
-  fscanf(f_theorur_cfg, "%[^=]=%[^\n]\n", foo, achannel);
-  fscanf(f_theorur_cfg, "%[^=]=%[^\n]\n", foo, asamplerate);
-  fscanf(f_theorur_cfg, "%[^=]=%[^\n]\n", foo, vfps);
-  fscanf(f_theorur_cfg, "%[^=]=%[^\n]\n", foo, vsize);
-  fscanf(f_theorur_cfg, "%[^=]=%[^\n]\n", foo, v4ldevice);
-  fscanf(f_theorur_cfg, "%[^=]=%[^\n]\n", foo, adevice);
-  fscanf(f_theorur_cfg, "%[^=]=%[^\n]\n", foo, public);
-  fscanf(f_theorur_cfg, "%[^=]=%c\n", foo, &adddate);
-  fscanf(f_theorur_cfg, "%[^=]=%c\n", foo, &reconnect);
-  fscanf(f_theorur_cfg, "%[^=]=%c\n", foo, &showpreview);  
-
-  gtk_entry_set_text ( (GtkEntry *) entry_server, server);
-  gtk_entry_set_text ( (GtkEntry *) entry_port, port);
-  gtk_entry_set_text ( (GtkEntry *) entry_mountpoint, mountpoint);
-  gtk_entry_set_text ( (GtkEntry *) entry_pass, pass);
-  gtk_entry_set_text ( (GtkEntry *) entry_localdump_enc, localdump_enc);
-  gtk_entry_set_text ( (GtkEntry *) entry_localdump_raw, localdump_raw);
-  gtk_entry_set_text ( (GtkEntry *) entry_streamname, streamname);
-  gtk_entry_set_text ( (GtkEntry *) entry_description, description);
-  gtk_entry_set_text ( (GtkEntry *) entry_url, url);
-  gtk_entry_set_text ( (GtkEntry *) entry_genre, genre);
-  gtk_entry_set_text ( GTK_ENTRY(GTK_COMBO(combo_input)->entry), input);
-  gtk_entry_set_text ( GTK_ENTRY(GTK_COMBO(combo_streamingtype)->entry), streamingtype);
-  gtk_entry_set_text ( GTK_ENTRY(GTK_COMBO(combo_achannel)->entry), achannel);
-  gtk_entry_set_text ( GTK_ENTRY(GTK_COMBO(combo_asamplerate)->entry), asamplerate);
-  gtk_entry_set_text ( GTK_ENTRY(GTK_COMBO(combo_vfps)->entry), vfps);
-  gtk_entry_set_text ( GTK_ENTRY(GTK_COMBO(combo_vsize)->entry), vsize);
-  gtk_entry_set_text ( GTK_ENTRY(GTK_COMBO(combo_v4ldevice)->entry), v4ldevice);
-  gtk_entry_set_text ( GTK_ENTRY(GTK_COMBO(combo_adevice)->entry), adevice);
-  gtk_entry_set_text ( GTK_ENTRY(GTK_COMBO(combo_public)->entry), public);
-  gtk_entry_set_text ( GTK_ENTRY(GTK_COMBO(combo_aquality)->entry), aquality);
-  gtk_entry_set_text ( GTK_ENTRY(GTK_COMBO(combo_vquality)->entry), vquality);
-
-  if (adddate == '1')
-    gtk_toggle_button_set_active( GTK_TOGGLE_BUTTON (checkbutton_adddate), TRUE);
-  else
-    gtk_toggle_button_set_active( GTK_TOGGLE_BUTTON (checkbutton_adddate), FALSE);
-
-  if (reconnect == '1')
-    gtk_toggle_button_set_active( GTK_TOGGLE_BUTTON (checkbutton_reconnect), TRUE);
-  else
-    gtk_toggle_button_set_active( GTK_TOGGLE_BUTTON (checkbutton_reconnect), FALSE);
-
-  if (showpreview == '1')
-    gtk_toggle_button_set_active( GTK_TOGGLE_BUTTON (checkbutton_showpreview), TRUE);
-  else
-    gtk_toggle_button_set_active( GTK_TOGGLE_BUTTON (checkbutton_showpreview), FALSE);
-
-  fclose(f_theorur_cfg);
-
-  gtk_widget_hide(file_open);
-  
-}
-
-void theorur_write_config ( GtkWidget *widget, gpointer data ) {
-  char *theorur_path;
-
-  theorur_path = (char *) gtk_file_selection_get_filename (GTK_FILE_SELECTION (file_save));
-  if (theorur_config_store (0, theorur_path))
-    gtk_widget_hide(file_save);
-  
-}
-
-
-void theorur_about ( GtkWidget *widget, gpointer data ) {
-  gtk_widget_show (dialog_about);
-}
-
-void theorur_localdump_enc (GtkWidget *widget, gpointer data){
-  gtk_entry_set_text ( (GtkEntry *) entry_localdump_enc, (char *) gtk_file_selection_get_filename (GTK_FILE_SELECTION (file_localdump_enc)) );
-  gtk_widget_hide (file_localdump_enc);
-}
-
-void theorur_localdump_raw (GtkWidget *widget, gpointer data){
-  gtk_entry_set_text ( (GtkEntry *) entry_localdump_raw, (char *) gtk_file_selection_get_filename (GTK_FILE_SELECTION (file_localdump_raw)) );
-  gtk_widget_hide (file_localdump_raw);
-}
-
-void clean_text_view_memory(){
-  GtkTextIter start_iter, end_iter;
-
-  gtk_text_buffer_get_bounds (buffer, &start_iter, &end_iter);
-  gtk_text_iter_forward_lines (&start_iter, 3);
-  gtk_text_iter_backward_lines (&end_iter, 0);
-  gtk_text_buffer_delete(buffer, &start_iter, &end_iter);
-
-}
-
-
-gboolean status_loop (gboolean foo) {
-  char status[3];
-  static int alarm_id = 0;
-  
-
-  /** This checks if the status of the transmission if ON or OFF, using the shared area **/
-  sscanf((char *) shared_area, "%s", status);
-
-  /* if the update label flag is on */
-  if (status[1] == '1') {
-    /** streaming stopped **/
-    if (status [0] == '0') {
-      gtk_label_set_text(GTK_LABEL (label_status), gettext("Streaming Status: Stopped")); 
- 
-      if (alarm_id)
-	g_source_remove(alarm_id);
-
-      strncpy((char *) shared_area+1, "0", 1);  
-
-      text_box_loop(2);
-
-      if (reconnect_flag)
-	theorur_start(NULL, NULL);
+void report(App *app, const char *message)
+{
+    gtk_label_set_text(app->status, message);
+    g_autoptr(GDateTime) now = g_date_time_new_now_local();
+    g_autofree char *time = g_date_time_format(now, "%H:%M:%S");
+    g_autofree char *line = g_strdup_printf("%s   %s\n", time, message);
+    GtkTextIter start, end;
+    gtk_text_buffer_get_start_iter(app->details, &start);
+    gtk_text_buffer_insert(app->details, &start, line, -1);
+    if (gtk_text_buffer_get_line_count(app->details) > 200) {
+        gtk_text_buffer_get_iter_at_line(app->details, &start, 199);
+        gtk_text_buffer_get_end_iter(app->details, &end);
+        gtk_text_buffer_delete(app->details, &start, &end);
     }
-    /** streaming started **/
-    else {
-      gtk_label_set_text(GTK_LABEL (label_status), gettext("Streaming Status: Started")); 
-      text_box_loop(0);
-      alarm_id = g_timeout_add (4000, (GSourceFunc) text_box_loop, 0);
+}
 
-      strncpy((char *) shared_area+1, "0", 1);  
+static const char *const *choices(Field field)
+{
+    switch (field) {
+    case INPUT: return inputs;
+    case FORMAT: return formats;
+    case CHANNELS: return channels;
+    default: return NULL;
     }
-
-
-  }
-
-  /* I need nothing from child, just do this to prevent <defunct> processes */
-  waitpid(pid, NULL, WNOHANG);
-
-  return TRUE;
 }
 
-#define BUFFER_SIZE 16384
-
-gboolean text_box_loop (int option) {
-  char theorur_output[BUFFER_SIZE];
-  char status[3];
-  int i;
-  static int bytes_written = 0;
-
-  sscanf((char *) shared_area, "%s", status);
-  
-  if (status[0] == '1' || option >= 1) {
-    
-    while ( (i = read (theorur_output_fd, theorur_output, BUFFER_SIZE - 1))  && i > 0 ) {
-      theorur_output[i] = 0;
-      if (option != 2) {
-	gtk_text_buffer_insert_at_cursor (buffer, theorur_output, strlen(theorur_output));
-	bytes_written = bytes_written + i;
-      }
-
-      /* 32 * BUFFER_SIZE =  */
-      if (bytes_written > 524288){
-	clean_text_view_memory();
-	bytes_written = 0;
-      }
+static void fill_fields(App *app, GStrv values)
+{
+    for (int i = 0; i < N_FIELDS; i++) {
+        GtkWidget *widget = app->fields[i];
+        const char *const *options = choices(i);
+        if (options) {
+            for (int j = 0; options[j]; j++)
+                if (g_str_equal(values[i], options[j]))
+                    gtk_drop_down_set_selected(GTK_DROP_DOWN(widget), j);
+        } else if (GTK_IS_CHECK_BUTTON(widget)) {
+            gtk_check_button_set_active(GTK_CHECK_BUTTON(widget),
+                g_str_equal(values[i], i == PUBLIC ? "yes" : "1"));
+        } else {
+            gtk_editable_set_text(GTK_EDITABLE(widget), values[i]);
+        }
     }
-  }
-
-  return TRUE; 
-} 
-
-/* callback que chama a funcao de saida do programa, eh issu mermo, mata tudo mermaum!! */
-gboolean delete_event(GtkWidget *widget, GdkEvent  *event, gpointer data) {
-  char kill_cmd[128];
-
-  sprintf(kill_cmd, "killall %s > /dev/null 2>&1", gst_launch_cmd);
-  system(kill_cmd);
-
-  gtk_main_quit ();
-  exit (EXIT_SUCCESS);
-  return FALSE;
 }
 
-/* callback that exit without killing streaming process */
-gboolean delete_event_nd (GtkWidget *widget, GdkEvent  *event, gpointer data) {
-  char foo;
-
-  sscanf((char *) shared_area, "%c", &foo);
-  if (foo == '1')
-    kill(pid,SIGTERM);
-
-  gtk_main_quit ();
-  exit (EXIT_SUCCESS);
-  return FALSE;
+GStrv read_fields(App *app)
+{
+    GStrv values = g_new0(char *, N_FIELDS + 1);
+    for (int i = 0; i < N_FIELDS; i++) {
+        GtkWidget *widget = app->fields[i];
+        const char *const *options = choices(i);
+        const char *text;
+        if (options) {
+            text = options[gtk_drop_down_get_selected(GTK_DROP_DOWN(widget))];
+        } else if (GTK_IS_CHECK_BUTTON(widget)) {
+            gboolean active = gtk_check_button_get_active(GTK_CHECK_BUTTON(widget));
+            text = i == PUBLIC ? (active ? "yes" : "no") : (active ? "1" : "0");
+        } else {
+            text = gtk_editable_get_text(GTK_EDITABLE(widget));
+        }
+        values[i] = g_strdup(text);
+    }
+    return values;
 }
 
-gboolean main_quit (GtkWidget *widget, GdkEvent  *event, gpointer data) {
-  char status = '0';
+enum { OPEN_PROFILE = N_FIELDS, SAVE_PROFILE };
 
-  sscanf ((char *) shared_area, "%c", &status);
-
-  /* if darkice is running, ask for killing it */
-  if (status == '1') {
-    gtk_widget_show (button_yes_theorurkill);
-    gtk_widget_show (button_no_theorurkill);
-    gtk_widget_show (label_theorurkill);
-    gtk_widget_show (dialog_theorurkill);
-  }
-  else
-    delete_event_nd(NULL, NULL, NULL);
-  
-  return FALSE;
-      
+static void selected_file(GObject *source, GAsyncResult *result, gpointer data)
+{
+    App *app = data;
+    GtkFileDialog *dialog = GTK_FILE_DIALOG(source);
+    int action = GPOINTER_TO_INT(g_object_get_data(source, "action"));
+    g_autoptr(GError) error = NULL;
+    g_autoptr(GFile) file = action == OPEN_PROFILE
+        ? gtk_file_dialog_open_finish(dialog, result, &error)
+        : gtk_file_dialog_save_finish(dialog, result, &error);
+    if (!file) {
+        if (!g_error_matches(error, GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_DISMISSED))
+            report(app, error->message);
+    } else if (action == OPEN_PROFILE) {
+        g_auto(GStrv) values = config_load(file, &error);
+        if (values)
+            fill_fields(app, values);
+        report(app, values ? _("Configuration loaded") : error->message);
+    } else if (action == SAVE_PROFILE) {
+        g_auto(GStrv) values = read_fields(app);
+        gboolean ok = config_save(values, file, &error);
+        report(app, ok ? _("Configuration saved") : error->message);
+    } else {
+        g_autofree char *path = g_file_get_path(file);
+        if (path)
+            gtk_editable_set_text(GTK_EDITABLE(app->fields[action]), path);
+        else
+            report(app, _("Choose a local file."));
+    }
 }
 
-
-/* function that is called when darkice is not found */
-void theorurcmds_not_found() {
-  char bar[192];
-
-  /* sets up the darkice not found dialog */
-  if (!FUN)
-    sprintf(bar, gettext("Theorur needs the gst-launch command!\nInstall it."));
-  else
-    sprintf(bar, gettext("Don't you know you should have the fucking gst-launch to run this shit!!\nInstall it!\n:P\n"));
-  
-  dialog_theorurdep = gtk_dialog_new ();
-  label_theorurdep = gtk_label_new ( bar );
-  button_theorurdep = gtk_button_new_with_label ( gettext("Close"));
-  gtk_window_set_title(GTK_WINDOW (dialog_theorurdep), gettext("Error"));
-  gtk_widget_set_size_request (GTK_WIDGET (dialog_theorurdep), 350, 200); 
-  gtk_box_pack_start (GTK_BOX (GTK_DIALOG (dialog_theorurdep)->action_area), button_theorurdep, TRUE, TRUE, 0);
-  gtk_box_pack_start (GTK_BOX (GTK_DIALOG (dialog_theorurdep)->vbox), label_theorurdep, TRUE, TRUE, 0);
-  
-  g_signal_connect (G_OBJECT (dialog_theorurdep), "delete_event",G_CALLBACK (delete_event_nd), NULL);
-  g_signal_connect (G_OBJECT (button_theorurdep), "clicked",G_CALLBACK (delete_event_nd), NULL);
-  
-  gtk_widget_show (button_theorurdep);
-  gtk_widget_show (label_theorurdep);
-  gtk_widget_show (dialog_theorurdep);
-
-  gtk_main ();
-
+static void choose_file(GtkButton *button, gpointer data)
+{
+    App *app = data;
+    gpointer action = g_object_get_data(G_OBJECT(button), "action");
+    g_autoptr(GtkFileDialog) dialog = gtk_file_dialog_new();
+    g_object_set_data(G_OBJECT(dialog), "action", action);
+    if (GPOINTER_TO_INT(action) == OPEN_PROFILE) {
+        gtk_file_dialog_open(dialog, app->window, NULL, selected_file, app);
+    } else {
+        if (GPOINTER_TO_INT(action) == SAVE_PROFILE)
+            gtk_file_dialog_set_initial_name(dialog, "theorur.cfg");
+        gtk_file_dialog_save(dialog, app->window, NULL, selected_file, app);
+    }
 }
 
-void theorur_detail (GtkWidget *widget, gpointer data) {
-  if (show_detail) {
-    show_detail = 0;
-    gtk_button_set_label (GTK_BUTTON(button_detail), gettext("Show Details"));
-    gtk_widget_hide (scroll_text);
-    gtk_widget_hide (text);
-    gtk_window_resize (GTK_WINDOW(window), SIZE_X, SIZE_Y);
-  }
-  else{
-    show_detail = 1;
-    gtk_button_set_label (GTK_BUTTON(button_detail), gettext("Hide Details"));
-    gtk_widget_show (text);
-    gtk_widget_show (scroll_text);
-    gtk_window_resize (GTK_WINDOW(window), SIZE_X, SIZE_Y+110);
-  }
+static GtkWidget *file_button(App *app, int action, const char *icon, const char *tip)
+{
+    GtkWidget *button = gtk_button_new_from_icon_name(icon);
+    gtk_widget_set_tooltip_text(button, tip);
+    g_object_set_data(G_OBJECT(button), "action", GINT_TO_POINTER(action));
+    g_signal_connect(button, "clicked", G_CALLBACK(choose_file), app);
+    return button;
+}
+
+static void about(App *app)
+{
+    const char *authors[] = { "Rafael Diniz", NULL };
+    gtk_show_about_dialog(app->window, "program-name", "Theorur",
+        "version", VERSION, "authors", authors, "license-type", GTK_LICENSE_GPL_3_0,
+        "website", "https://github.com/rafael2k/theorur",
+        "logo-icon-name", "camera-video", NULL);
+}
+
+static void close_response(GObject *source, GAsyncResult *result, gpointer data)
+{
+    App *app = data;
+    int response = gtk_alert_dialog_choose_finish(GTK_ALERT_DIALOG(source), result, NULL);
+    if (response == 1) {
+        gtk_window_minimize(app->window);
+    } else if (response == 2) {
+        app->quitting = TRUE;
+        stop_stream(app);
+    }
+}
+
+static gboolean close_window(GtkWindow *window, gpointer data)
+{
+    App *app = data;
+    if (!app->pipeline && !app->retry)
+        return FALSE;
+    if (!app->quitting) {
+        const char *buttons[] = { _("Cancel"), _("Minimize"), _("Stop and quit"), NULL };
+        g_autoptr(GtkAlertDialog) dialog = gtk_alert_dialog_new("%s", _("Stop the stream?"));
+        gtk_alert_dialog_set_buttons(dialog, buttons);
+        gtk_alert_dialog_set_cancel_button(dialog, 0);
+        gtk_alert_dialog_choose(dialog, window, NULL, close_response, app);
+    }
+    return TRUE;
+}
+
+static GtkGrid *page(App *app, const char *name, const char *title)
+{
+    GtkWidget *grid = gtk_grid_new();
+    gtk_grid_set_row_spacing(GTK_GRID(grid), 10);
+    gtk_grid_set_column_spacing(GTK_GRID(grid), 12);
+    gtk_widget_set_margin_top(grid, 8);
+    gtk_stack_add_titled(GTK_STACK(app->settings), grid, name, title);
+    return GTK_GRID(grid);
+}
+
+static void field(App *app, GtkGrid *grid, int row, Field id, const char *label)
+{
+    GtkWidget *widget;
+    const char *const *options = choices(id);
+    if (id == PUBLIC || id == PREVIEW || id == RECONNECT || id == ADD_DATE) {
+        widget = gtk_check_button_new_with_label(label);
+        gtk_grid_attach(grid, widget, 0, row, 3, 1);
+    } else {
+        if (options)
+            widget = gtk_drop_down_new_from_strings(options);
+        else if (id == PASSWORD) {
+            widget = gtk_password_entry_new();
+            gtk_password_entry_set_show_peek_icon(GTK_PASSWORD_ENTRY(widget), TRUE);
+        } else
+            widget = gtk_entry_new();
+        GtkWidget *caption = gtk_label_new(label);
+        gtk_label_set_xalign(GTK_LABEL(caption), 0);
+        gtk_label_set_mnemonic_widget(GTK_LABEL(caption), widget);
+        gtk_widget_set_hexpand(widget, TRUE);
+        gtk_grid_attach(grid, caption, 0, row, 1, 1);
+        gtk_grid_attach(grid, widget, 1, row, 1, 1);
+        if (id == RAW_FILE || id == ENCODED_FILE)
+            gtk_grid_attach(grid, file_button(app, id, "folder-open-symbolic",
+                                              _("Choose recording file")), 2, row, 1, 1);
+    }
+    app->fields[id] = widget;
+}
+
+static void input_changed(App *app)
+{
+    guint selected = gtk_drop_down_get_selected(GTK_DROP_DOWN(app->fields[INPUT]));
+    gboolean v4l = g_str_has_prefix(inputs[selected], "V4L2");
+    gtk_widget_set_sensitive(app->fields[VIDEO_DEVICE], v4l);
+    gtk_widget_set_sensitive(app->fields[AUDIO_DEVICE], v4l);
+}
+
+static void setup_pages(App *app)
+{
+    GtkGrid *grid = page(app, "server", _("Icecast"));
+    field(app, grid, 0, SERVER, _("Server"));
+    gtk_entry_set_placeholder_text(GTK_ENTRY(app->fields[SERVER]), _("Leave blank for local use"));
+    field(app, grid, 1, PORT, _("Port"));
+    field(app, grid, 2, MOUNTPOINT, _("Mount point"));
+    field(app, grid, 3, PASSWORD, _("Source password"));
+    field(app, grid, 4, RECONNECT, _("Reconnect automatically"));
+    GtkWidget *hint = gtk_label_new(_("Saved profiles include the password in plain text."));
+    gtk_widget_add_css_class(hint, "dim-label");
+    gtk_label_set_wrap(GTK_LABEL(hint), TRUE);
+    gtk_widget_set_halign(hint, GTK_ALIGN_START);
+    gtk_grid_attach(grid, hint, 0, 5, 2, 1);
+
+    grid = page(app, "capture", _("Capture"));
+    field(app, grid, 0, INPUT, _("Input"));
+    field(app, grid, 1, VIDEO_DEVICE, _("Video device"));
+    field(app, grid, 2, AUDIO_DEVICE, _("Audio device"));
+    field(app, grid, 3, SIZE, _("Video size"));
+    field(app, grid, 4, FPS, _("Frames per second"));
+    field(app, grid, 5, CHANNELS, _("Audio channels"));
+    field(app, grid, 6, SAMPLE_RATE, _("Sample rate (Hz)"));
+    field(app, grid, 7, PREVIEW, _("Show preview"));
+    g_signal_connect_swapped(app->fields[INPUT], "notify::selected", G_CALLBACK(input_changed), app);
+
+    grid = page(app, "output", _("Output"));
+    field(app, grid, 0, FORMAT, _("Format"));
+    field(app, grid, 1, VIDEO_BITRATE, _("Video (kbit/s)"));
+    field(app, grid, 2, AUDIO_BITRATE, _("Audio (kbit/s)"));
+    field(app, grid, 3, ENCODED_FILE, _("Recording"));
+    field(app, grid, 4, RAW_FILE, _("Raw video (I420)"));
+    field(app, grid, 5, ADD_DATE, _("Add date and time to filenames"));
+
+    grid = page(app, "directory", _("Directory"));
+    field(app, grid, 0, STREAM_NAME, _("Stream name"));
+    field(app, grid, 1, DESCRIPTION, _("Description"));
+    field(app, grid, 2, GENRE, _("Genre"));
+    field(app, grid, 3, URL, _("Website"));
+    field(app, grid, 4, PUBLIC, _("List in the public directory"));
+}
+
+void show_window(GtkApplication *application, App *app)
+{
+    if (app->window) {
+        gtk_window_present(app->window);
+        return;
+    }
+    app->window = GTK_WINDOW(gtk_application_window_new(application));
+    gtk_window_set_title(app->window, "Theorur");
+    gtk_window_set_default_size(app->window, 540, 600);
+    g_signal_connect(app->window, "close-request", G_CALLBACK(close_window), app);
+    GtkWidget *header = gtk_header_bar_new();
+    gtk_window_set_titlebar(app->window, header);
+    app->open = file_button(app, OPEN_PROFILE, "document-open-symbolic", _("Open configuration"));
+    gtk_header_bar_pack_start(GTK_HEADER_BAR(header), app->open);
+    gtk_header_bar_pack_start(GTK_HEADER_BAR(header),
+        file_button(app, SAVE_PROFILE, "document-save-as-symbolic", _("Save configuration")));
+    GtkWidget *info = gtk_button_new_from_icon_name("help-about-symbolic");
+    gtk_widget_set_tooltip_text(info, _("About Theorur"));
+    g_signal_connect_swapped(info, "clicked", G_CALLBACK(about), app);
+    gtk_header_bar_pack_end(GTK_HEADER_BAR(header), info);
+
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
+    gtk_widget_set_margin_start(box, 20);
+    gtk_widget_set_margin_end(box, 20);
+    gtk_widget_set_margin_top(box, 16);
+    gtk_widget_set_margin_bottom(box, 16);
+    gtk_window_set_child(app->window, box);
+    app->settings = gtk_stack_new();
+    GtkWidget *switcher = gtk_stack_switcher_new();
+    gtk_stack_switcher_set_stack(GTK_STACK_SWITCHER(switcher), GTK_STACK(app->settings));
+    gtk_widget_set_halign(switcher, GTK_ALIGN_CENTER);
+    gtk_box_append(GTK_BOX(box), switcher);
+    GtkWidget *scroll = gtk_scrolled_window_new();
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    gtk_widget_set_vexpand(scroll, TRUE);
+    gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scroll), app->settings);
+    gtk_box_append(GTK_BOX(box), scroll);
+    setup_pages(app);
+    g_auto(GStrv) defaults = config_new();
+    fill_fields(app, defaults);
+    input_changed(app);
+
+    GtkWidget *expander = gtk_expander_new(_("Details"));
+    GtkWidget *log = gtk_text_view_new();
+    gtk_text_view_set_editable(GTK_TEXT_VIEW(log), FALSE);
+    gtk_text_view_set_wrap_mode(GTK_TEXT_VIEW(log), GTK_WRAP_WORD_CHAR);
+    app->details = gtk_text_view_get_buffer(GTK_TEXT_VIEW(log));
+    GtkWidget *history = gtk_scrolled_window_new();
+    gtk_widget_set_size_request(history, -1, 110);
+    gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(history), log);
+    gtk_expander_set_child(GTK_EXPANDER(expander), history);
+    gtk_box_append(GTK_BOX(box), expander);
+    gtk_box_append(GTK_BOX(box), gtk_separator_new(GTK_ORIENTATION_HORIZONTAL));
+    GtkWidget *bar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+    app->status = GTK_LABEL(gtk_label_new(_("Ready")));
+    gtk_label_set_wrap(app->status, TRUE);
+    gtk_label_set_wrap_mode(app->status, PANGO_WRAP_WORD_CHAR);
+    gtk_label_set_xalign(app->status, 0);
+    gtk_widget_set_hexpand(GTK_WIDGET(app->status), TRUE);
+    gtk_box_append(GTK_BOX(bar), GTK_WIDGET(app->status));
+    app->start = gtk_button_new_with_label(_("Start"));
+    app->stop = gtk_button_new_with_label(_("Stop"));
+    gtk_widget_add_css_class(app->start, "suggested-action");
+    gtk_widget_set_sensitive(app->stop, FALSE);
+    gtk_box_append(GTK_BOX(bar), app->stop);
+    gtk_box_append(GTK_BOX(bar), app->start);
+    gtk_box_append(GTK_BOX(box), bar);
+    g_signal_connect_swapped(app->start, "clicked", G_CALLBACK(start_stream), app);
+    g_signal_connect_swapped(app->stop, "clicked", G_CALLBACK(stop_stream), app);
+    gtk_window_present(app->window);
 }
