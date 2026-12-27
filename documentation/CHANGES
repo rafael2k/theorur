@@ -1,0 +1,28 @@
+0.6:
+  Complete rewrite of the streaming engine. 
+  Theorur now uses gstreamer. 
+  Supports Webm/VP8/Vorbis and Ogg/Theora/Vorbis as streaming format.
+  Suports V4L, firewire, DVB and Blackmagic (experimental) as input.
+0.5.4:
+  V4L is back.
+  Better video quality achieved w/ a greater keyframe number.
+0.5.3:
+  Added the possibility to dump the raw video input.
+  Added a "automatic reconnect" option.
+0.5.2:
+  FPS option works.
+0.5.1:
+  Now LocalDumpFile works and an "add date" option was added.
+0.5:
+  Now we are using the official oggfwd.
+0.4:
+  hidden experimental version ;P
+0.3:
+  Changed A/V bitrate option to A/V quality options.
+  Added experimental code in config_files.c zeroed #if for v4l with working audio streaming.
+0.2:
+  Added some new video sizes.
+0.1:
+  Fixed a simple bug in initialization code. The program should work now!
+0.0:
+  Initial version.

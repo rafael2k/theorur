@@ -1,0 +1,48 @@
+Theorur - uma interface grafica escrita em gtk2 para streaming de video para servidores icecast2.
+Copyright (C) 2006-2014 Rafael Diniz
+ 
+    Theorur is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Theorur is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Theorur.  If not, see <http://www.gnu.org/licenses/>.
+
+
+Este eh o theorur (pronuncia-se theorur, como em goiania), uma interface 
+grafica para streaming em ogg/theora desenvolvida por Rafael Diniz.
+
+Pre-requisitos:
+- gtk2,
+- gst-launch (parte do gstreamer 0.10),
+- killall (mata processos por nome),
+- linux 2.4 ou superior e provavelmente qualquer sistema BSD recente (incluindo OpenBSD, NetBSD, FreeBSD,
+Solaris e MacOS X).
+
+Para compilar o programa, digite:
+$ ./configure --prefix=/usr
+$ make
+e para instalar, como root:
+# make install
+ou, se voce usa Slackware, crie um pacote (como root):
+# make make_pkg
+e instale ou atualize usando
+# make install_pkg
+ou
+# make upgrade_pkg
+
+
+Para executar o programa, digite:
+$ theorur
+
+Qualquer problema, mande um email para:
+rafael@riseup.net
+
+_A Revolução será transmitida pela Internet_
+Saia da Internet, vejo você nas ruas!
