@@ -1,11 +1,13 @@
 /* Copyright (C) 2006-2014 Rafael Diniz
  * SPDX-License-Identifier: GPL-3.0-or-later */
 #include "pipeline.h"
+#include "icecast.h"
 #include <glib/gi18n.h>
 #include <glib/gstdio.h>
 #include <fcntl.h>
 #include <string.h>
 #include <unistd.h>
+#include <vorbis/vorbisenc.h>
 
 static gboolean number(const char *text, int min, int max, int *out)
 {
@@ -14,6 +16,37 @@ static gboolean number(const char *text, int min, int max, int *out)
         return FALSE;
     *out = value;
     return TRUE;
+}
+
+/* vorbisenc accepts a wide range of bitrates as a property, but libvorbis
+ * can only initialize some combinations of bitrate, rate and channels. */
+gboolean vorbis_supported(int channels_count, int rate, int kbps)
+{
+    vorbis_info info;
+    vorbis_info_init(&info);
+    int status = vorbis_encode_setup_managed(&info, channels_count, rate, -1, kbps * 1000, -1);
+    vorbis_info_clear(&info);
+    return status == 0;
+}
+
+const int sample_rates[] = { 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 0 };
+
+static gboolean validate_vorbis(int count, int rate, int kbps, GError **error)
+{
+    if (vorbis_supported(count, rate, kbps))
+        return TRUE;
+
+    for (guint i = 0; sample_rates[i]; i++) {
+        if (vorbis_supported(count, sample_rates[i], kbps)) {
+            g_set_error(error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT,
+                        _("Vorbis cannot encode %d kbit/s at %d Hz with these channels. "
+                          "Try %d Hz on Output."), kbps, rate, sample_rates[i]);
+            return FALSE;
+        }
+    }
+    g_set_error(error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT,
+                _("Unsupported Vorbis settings. Try 96 kbit/s at 48000 Hz."));
+    return FALSE;
 }
 
 static void close_output(gpointer data)
@@ -53,6 +86,7 @@ GstElement *pipeline_new(GStrv v, GError **error)
     g_auto(GStrv) size = g_strsplit(v[SIZE], "x", 2);
     g_auto(GStrv) speed = g_strsplit(v[FPS], "/", 2);
     gboolean stream = *v[SERVER] != '\0';
+    gboolean tls = g_str_equal(v[USE_TLS], "1");
     gboolean preview = g_str_equal(v[PREVIEW], "1");
     gboolean webm = g_str_equal(v[FORMAT], "WebM/VP8/Vorbis");
     const char *mount = v[MOUNTPOINT] + strspn(v[MOUNTPOINT], " /");
@@ -79,15 +113,25 @@ GstElement *pipeline_new(GStrv v, GError **error)
         return NULL;
     }
 
+    if (!validate_vorbis(v[CHANNELS][0] - '0', rate, audio, error))
+        return NULL;
+
     /* Only constant fragments and validated integers enter the launch grammar.
      * Text from the profile is assigned to element properties below. */
     const char *camera, *mic;
     if (g_str_equal(v[INPUT], "Test")) {
         camera = "videotestsrc name=testvideo is-live=true pattern=ball";
         mic = "audiotestsrc name=testaudio is-live=true wave=ticks";
-    } else if (g_str_equal(v[INPUT], "V4L2 + Alsa") || g_str_equal(v[INPUT], "V4L2 + Pulse")) {
+    } else if (g_str_equal(v[INPUT], INPUT_ALSA) || g_str_equal(v[INPUT], INPUT_PULSE) ||
+               g_str_equal(v[INPUT], INPUT_OSS)) {
         camera = "v4l2src name=camera";
-        mic = g_str_equal(v[INPUT], "V4L2 + Alsa") ? "alsasrc name=mic" : "pulsesrc name=mic";
+        if (g_str_equal(v[INPUT], INPUT_OSS)) {
+            g_autoptr(GstElementFactory) oss4 = gst_element_factory_find("oss4src");
+            mic = oss4 && g_str_has_prefix(v[AUDIO_DEVICE], "/dev/oss/")
+                ? "oss4src name=mic" : "osssrc name=mic";
+        } else {
+            mic = g_str_equal(v[INPUT], INPUT_ALSA) ? "alsasrc name=mic" : "pulsesrc name=mic";
+        }
     } else if (g_str_equal(v[INPUT], "DVB")) {
         camera = "filesrc location=/tmp/fifo.ts ! tsdemux name=ts ts. ! queue ! h264parse ! avdec_h264";
         mic = "ts. ! queue ! avdec_aac_latm";
@@ -123,7 +167,12 @@ GstElement *pipeline_new(GStrv v, GError **error)
         mic, v[CHANNELS][0], rate, audio * 1000);
     if (*v[ENCODED_FILE])
         g_string_append(spec, "tee name=copy ! queue ! fdsink name=encoded copy. ! queue ! ");
-    g_string_append(spec, stream ? "shout2send name=icecast timeout=4000" : "fakesink");
+    if (!stream)
+        g_string_append(spec, "fakesink");
+    else if (tls)
+        g_string_append(spec, "appsink name=icecast emit-signals=true sync=true enable-last-sample=false");
+    else
+        g_string_append(spec, "shout2send name=icecast timeout=4000");
 
     g_autoptr(GstElement) pipeline = gst_parse_launch_full(
         spec->str, NULL, GST_PARSE_FLAG_FATAL_ERRORS, error);
@@ -133,16 +182,23 @@ GstElement *pipeline_new(GStrv v, GError **error)
     if (source) {
         g_autoptr(GstElement) sound = gst_bin_get_by_name(GST_BIN(pipeline), "mic");
         g_object_set(source, "device", v[VIDEO_DEVICE], NULL);
-        if (!g_str_equal(v[AUDIO_DEVICE], "default") || g_str_equal(v[INPUT], "V4L2 + Alsa"))
+        if (*v[AUDIO_DEVICE] && !g_str_equal(v[AUDIO_DEVICE], "default"))
             g_object_set(sound, "device", v[AUDIO_DEVICE], NULL);
     }
     if (stream) {
         g_autoptr(GstElement) sink = gst_bin_get_by_name(GST_BIN(pipeline), "icecast");
         g_autofree char *path = g_strconcat("/", mount, NULL);
-        g_object_set(sink, "ip", v[SERVER], "port", port, "mount", path,
-                     "password", v[PASSWORD], "streamname", v[STREAM_NAME],
-                     "description", v[DESCRIPTION], "url", v[URL], "genre", v[GENRE],
-                     "public", g_str_equal(v[PUBLIC], "yes"), NULL);
+        const char *username = *v[USERNAME] ? v[USERNAME] : "source";
+        if (tls) {
+            if (!icecast_tls_configure(sink, v, port, path, username, webm, error))
+                return NULL;
+        } else {
+            g_object_set(sink, "ip", v[SERVER], "port", port, "mount", path,
+                         "username", username, "password", v[PASSWORD],
+                         "streamname", v[STREAM_NAME], "description", v[DESCRIPTION],
+                         "url", v[URL], "genre", v[GENRE],
+                         "public", g_str_equal(v[PUBLIC], "yes"), NULL);
+        }
     }
     g_autoptr(GDateTime) now = g_date_time_new_now_local();
     g_autofree char *stamp = g_str_equal(v[ADD_DATE], "1") || g_str_equal(v[RECONNECT], "1")

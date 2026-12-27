@@ -9,7 +9,7 @@ typedef struct {
     GtkWidget *fields[N_FIELDS];
     GtkWidget *settings, *open, *start, *stop;
     GtkLabel *status;
-    GtkTextBuffer *details;
+    GtkTextView *details;
     GstElement *pipeline;
     guint bus_watch, retry, stop_timeout;
     gboolean quitting;

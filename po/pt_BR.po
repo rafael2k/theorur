@@ -6,8 +6,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Theorur 0.6j\n"
-"Report-Msgid-Bugs-To: Rafael Diniz <rafael@riseup.net>\n"
-"POT-Creation-Date: 2026-12-27 00:10+0000\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 00:59+0000\n"
 "PO-Revision-Date: 2026-12-27 00:00+0000\n"
 "Last-Translator: Rafael Diniz <rafael@riseup.net>\n"
 "Language-Team: Rafael Diniz <rafael@riseup.net>\n"
@@ -16,217 +16,274 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-
-#: config_files.c:43
+#: config_files.c:44
 msgid "Configuration must be UTF-8 text."
 msgstr "A configuração precisa estar em UTF-8."
 
-#: config_files.c:56
+#: config_files.c:57
 msgid "Expected a key=value line."
 msgstr "Esperava-se uma linha no formato chave=valor."
 
-#: config_files.c:81
+#: config_files.c:80
+msgid "Invalid TLS setting. Use 1 for TLS or 0 for plain HTTP."
+msgstr "Opção TLS inválida. Use 1 para TLS ou 0 para HTTP sem criptografia."
+
+#: config_files.c:87
 msgid "Unsupported Theorur configuration."
 msgstr "Configuração do Theorur não suportada."
 
-#: config_files.c:93
+#: config_files.c:99
 #, c-format
 msgid "Line break in field %s."
 msgstr "Quebra de linha no campo %s."
 
-#: interface.c:88
+#: interface.c:92
 msgid "Configuration loaded"
 msgstr "Configuração carregada"
 
-#: interface.c:92
+#: interface.c:96
 msgid "Configuration saved"
 msgstr "Configuração salva"
 
-#: interface.c:98
+#: interface.c:102
 msgid "Choose a local file."
 msgstr "Escolha um arquivo local."
 
-#: interface.c:153
+#: interface.c:157
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: interface.c:153
+#: interface.c:157
 msgid "Minimize"
 msgstr "Minimizar"
 
-#: interface.c:153
+#: interface.c:157
 msgid "Stop and quit"
 msgstr "Parar e sair"
 
-#: interface.c:154
+#: interface.c:158
 msgid "Stop the stream?"
 msgstr "Parar a transmissão?"
 
-#: interface.c:195
+#: interface.c:222
+msgid "System default"
+msgstr "Padrão do sistema"
+
+#: interface.c:230
+msgid "No devices detected. Enter a device ID manually."
+msgstr "Nenhum dispositivo detectado. Digite o identificador."
+
+#: interface.c:243
+msgid "Finding devices…"
+msgstr "Buscando dispositivos…"
+
+#: interface.c:268
+msgid "Unavailable at this bitrate and channel count"
+msgstr "Indisponível com esta taxa de bits e este número de canais"
+
+#: interface.c:288
+msgid "Select audio sample rate"
+msgstr "Selecionar taxa de amostragem de áudio"
+
+#: interface.c:292
+msgid "Select video device"
+msgstr "Selecionar dispositivo de vídeo"
+
+#: interface.c:292
+msgid "Select audio device"
+msgstr "Selecionar dispositivo de áudio"
+
+#: interface.c:336
 msgid "Choose recording file"
 msgstr "Escolha o arquivo de gravação"
 
-#: interface.c:210
+#: interface.c:362
 msgid "Icecast"
 msgstr "Icecast"
 
-#: interface.c:211
+#: interface.c:363
 msgid "Server"
 msgstr "Servidor"
 
-#: interface.c:212
+#: interface.c:364
 msgid "Leave blank for local use"
 msgstr "Deixe em branco para uso local"
 
-#: interface.c:213
+#: interface.c:365
 msgid "Port"
 msgstr "Porta"
 
-#: interface.c:214
+#: interface.c:366
 msgid "Mount point"
 msgstr "Ponto de montagem"
 
-#: interface.c:215
+#: interface.c:367
+msgid "Source username"
+msgstr "Usuário da fonte"
+
+#: interface.c:369
 msgid "Source password"
 msgstr "Senha da fonte"
 
-#: interface.c:216
+#: interface.c:370
+msgid "Use TLS (HTTPS)"
+msgstr "Usar TLS (HTTPS)"
+
+#: interface.c:372
+msgid "Use the server’s TLS port and a hostname matching its certificate."
+msgstr "Use a porta TLS do servidor e um nome que corresponda ao certificado."
+
+#: interface.c:373
 msgid "Reconnect automatically"
 msgstr "Reconectar automaticamente"
 
-#: interface.c:217
+#: interface.c:374
 msgid "Saved profiles include the password in plain text."
 msgstr "Os perfis salvos incluem a senha em texto simples."
 
-#: interface.c:223
+#: interface.c:380
 msgid "Capture"
 msgstr "Captura"
 
-#: interface.c:224
+#: interface.c:381
 msgid "Input"
 msgstr "Entrada"
 
-#: interface.c:225
+#: interface.c:382
 msgid "Video device"
 msgstr "Dispositivo de vídeo"
 
-#: interface.c:226
+#: interface.c:383
 msgid "Audio device"
 msgstr "Dispositivo de áudio"
 
-#: interface.c:227
+#: interface.c:384
 msgid "Video size"
 msgstr "Tamanho do vídeo"
 
-#: interface.c:228
+#: interface.c:385
 msgid "Frames per second"
 msgstr "Quadros por segundo"
 
-#: interface.c:229
+#: interface.c:386
 msgid "Audio channels"
 msgstr "Canais de áudio"
 
-#: interface.c:230
-msgid "Sample rate (Hz)"
-msgstr "Taxa de amostragem (Hz)"
-
-#: interface.c:231
+#: interface.c:387
 msgid "Show preview"
 msgstr "Mostrar prévia"
 
-#: interface.c:234
+#: interface.c:390
 msgid "Output"
 msgstr "Saída"
 
-#: interface.c:235
+#: interface.c:391
 msgid "Format"
 msgstr "Formato"
 
-#: interface.c:236
+#: interface.c:392
 msgid "Video (kbit/s)"
 msgstr "Vídeo (kbit/s)"
 
-#: interface.c:237
+#: interface.c:393
 msgid "Audio (kbit/s)"
 msgstr "Áudio (kbit/s)"
 
-#: interface.c:238
+#: interface.c:394
+msgid "Audio sample rate (Hz)"
+msgstr "Amostragem de áudio (Hz)"
+
+#: interface.c:395
 msgid "Recording"
 msgstr "Gravação"
 
-#: interface.c:239
+#: interface.c:396
 msgid "Raw video (I420)"
 msgstr "Vídeo bruto (I420)"
 
-#: interface.c:240
+#: interface.c:397
 msgid "Add date and time to filenames"
 msgstr "Adicionar data e hora aos nomes dos arquivos"
 
-#: interface.c:242
+#: interface.c:399
 msgid "Directory"
 msgstr "Diretório"
 
-#: interface.c:243
+#: interface.c:400
 msgid "Stream name"
 msgstr "Nome da transmissão"
 
-#: interface.c:244
+#: interface.c:401
 msgid "Description"
 msgstr "Descrição"
 
-#: interface.c:245
+#: interface.c:402
 msgid "Genre"
 msgstr "Gênero"
 
-#: interface.c:246
+#: interface.c:403
 msgid "Website"
 msgstr "Site"
 
-#: interface.c:247
+#: interface.c:404
 msgid "List in the public directory"
 msgstr "Listar no diretório público"
 
-#: interface.c:262
+#: interface.c:419
 msgid "Open configuration"
 msgstr "Abrir configuração"
 
-#: interface.c:265
+#: interface.c:422
 msgid "Save configuration"
 msgstr "Salvar configuração"
 
-#: interface.c:267
+#: interface.c:424
 msgid "About Theorur"
 msgstr "Sobre o Theorur"
 
-#: interface.c:292
+#: interface.c:449
 msgid "Details"
 msgstr "Detalhes"
 
-#: interface.c:304
+#: interface.c:461
 msgid "Ready"
 msgstr "Pronto"
 
-#: interface.c:310
+#: interface.c:467
 msgid "Start"
 msgstr "Iniciar"
 
-#: interface.c:311
+#: interface.c:468
 msgid "Stop"
 msgstr "Parar"
 
-#: pipeline.c:61
+#: pipeline.c:42
+#, c-format
+msgid ""
+"Vorbis cannot encode %d kbit/s at %d Hz with these channels. Try %d Hz on "
+"Output."
+msgstr ""
+"O Vorbis não aceita %d kbit/s a %d Hz com esses canais. Tente %d Hz em Saída."
+
+#: pipeline.c:48
+msgid "Unsupported Vorbis settings. Try 96 kbit/s at 48000 Hz."
+msgstr "Configuração do Vorbis incompatível. Tente 96 kbit/s a 48000 Hz."
+
+#: pipeline.c:95
 msgid "Enter a port from 1 to 65535 and a mount point."
 msgstr "Informe uma porta de 1 a 65535 e um ponto de montagem."
 
-#: pipeline.c:66
+#: pipeline.c:100
 msgid "Choose a server, a recording file or a preview."
 msgstr "Escolha um servidor, um arquivo de gravação ou uma prévia."
 
-#: pipeline.c:78
+#: pipeline.c:112
 msgid "Check the video size, frame rate, audio settings and bitrates."
-msgstr "Confira o tamanho do vídeo, os quadros por segundo, o áudio e as taxas de bits."
+msgstr ""
+"Confira o tamanho do vídeo, os quadros por segundo, o áudio e as taxas de "
+"bits."
 
-#: pipeline.c:101
+#: pipeline.c:145
 msgid "Unknown input."
 msgstr "Entrada desconhecida."
 
@@ -238,22 +295,49 @@ msgstr "Reconectando em 5 segundos…"
 msgid "Stopped"
 msgstr "Parado"
 
-#: theorur.c:73
-msgid "Streaming"
-msgstr "Transmitindo"
+#: theorur.c:79
+msgid "Streaming over TLS"
+msgstr "Transmitindo via TLS"
 
-#: theorur.c:73
+#: theorur.c:88
 msgid "Running locally"
 msgstr "Executando localmente"
 
-#: theorur.c:96
+#: theorur.c:90
+msgid "Streaming"
+msgstr "Transmitindo"
+
+#: theorur.c:113
 msgid "Starting…"
 msgstr "Iniciando…"
 
-#: theorur.c:103
+#: theorur.c:121
 msgid "Could not start the pipeline."
 msgstr "Não foi possível iniciar o fluxo de mídia."
 
-#: theorur.c:130
+#: theorur.c:148
 msgid "Stopping…"
 msgstr "Parando…"
+
+#: icecast.c:28
+msgid "Icecast TLS connection timed out."
+msgstr "A conexão TLS com o Icecast excedeu o tempo limite."
+
+#: icecast.c:36
+#, c-format
+msgid "Icecast TLS connection failed — %s"
+msgstr "Falha na conexão TLS com o Icecast — %s"
+
+#: icecast.c:69
+#, c-format
+msgid "Icecast TLS write failed — %s"
+msgstr "Falha ao enviar dados ao Icecast via TLS — %s"
+
+#: icecast.c:75
+msgid "Icecast cannot keep up with the stream."
+msgstr "O Icecast não consegue acompanhar a taxa de transmissão."
+
+#: icecast.c:107
+msgid "Could not configure Icecast. Check TLS support in libshout."
+msgstr ""
+"Não foi possível configurar o Icecast. Verifique o suporte a TLS na libshout."

@@ -11,8 +11,8 @@ Building from Git
 On Debian 13, install the build tools, headers and runtime plugins with
 
     sudo apt install build-essential autoconf automake pkg-config gettext \
-        libgtk-4-dev libgstreamer1.0-dev gstreamer1.0-plugins-base \
-        gstreamer1.0-plugins-good gstreamer1.0-x gstreamer1.0-alsa
+        libgtk-4-dev libgstreamer1.0-dev libvorbis-dev libasound2-dev libshout-dev \
+        gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-x gstreamer1.0-alsa
 
 Then run
 
@@ -30,9 +30,24 @@ First stream
 ------------
 
 The defaults use a test pattern. Leave the server empty and press Start for
-a local preview. To broadcast, enter your Icecast server, port, mount point
-and source password. Choose the matching format in Output. Stop ends the
-current session. Minimize keeps it running.
+a local preview. To broadcast, enter your Icecast hostname, port, mount
+point and source password. The source username defaults to source.
+Choose the matching format in Output. Stop ends the current session.
+Minimize keeps it running.
+
+For HTTPS, enable Use TLS and enter the server’s TLS port. Use a hostname
+that matches a trusted certificate. Theorur uses direct TLS via libshout
+2.4.5 or later. A failed handshake stops the connection. Older profiles
+default to TLS off. Open TLS profiles only in versions that support TLS.
+
+On Capture, select V4L2 with PulseAudio, ALSA or OSS. The arrows beside
+Video device and Audio device list available inputs. Reopen either list
+to refresh it, or type a custom device ID. The optional libasound2-dev
+headers enable discovery of named ALSA devices.
+
+On Output, select an audio sample rate or enter a custom value in Hz.
+For 32 kbit/s stereo Vorbis, use 24000 Hz.
+Theorur checks the combination before opening any devices or recordings.
 
 Open loads an existing 0.6 profile, including ~/.theorur/theorur.cfg.
 Save writes a profile only when requested. Profiles contain the password

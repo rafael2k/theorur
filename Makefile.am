@@ -1,15 +1,15 @@
-AM_CPPFLAGS = $(CORE_CFLAGS) -DLOCALEDIR='"$(localedir)"'
+AM_CPPFLAGS = $(CORE_CFLAGS) $(ALSA_CFLAGS) -DLOCALEDIR='"$(localedir)"'
 AM_CFLAGS = -Wall -Wextra
-core_sources = config_files.c config_files.h pipeline.c pipeline.h
+core_sources = config_files.c config_files.h pipeline.c pipeline.h devices.c devices.h icecast.c icecast.h
 
 bin_PROGRAMS = theorur
 theorur_SOURCES = theorur.c interface.c interface.h $(core_sources)
 theorur_CPPFLAGS = $(AM_CPPFLAGS) $(GTK_CFLAGS)
-theorur_LDADD = $(GTK_LIBS) $(CORE_LIBS)
+theorur_LDADD = $(GTK_LIBS) $(CORE_LIBS) $(ALSA_LIBS)
 
 check_PROGRAMS = test-theorur
 test_theorur_SOURCES = tests.c $(core_sources)
-test_theorur_LDADD = $(CORE_LIBS)
+test_theorur_LDADD = $(CORE_LIBS) $(ALSA_LIBS)
 TESTS = $(check_PROGRAMS)
 AM_TESTS_ENVIRONMENT = export G_TEST_SRCDIR='$(abs_srcdir)';
 

@@ -48,14 +48,24 @@ static void finished(App *app, gboolean unexpected)
     }
 }
 
+static void report_error(App *app, GstMessage *msg)
+{
+    g_autoptr(GError) error = NULL;
+    gst_message_parse_error(msg, &error, NULL);
+    GstObject *source = GST_MESSAGE_SRC(msg);
+    GstElementFactory *factory = GST_IS_ELEMENT(source)
+        ? gst_element_get_factory(GST_ELEMENT(source)) : NULL;
+    g_autofree char *message = g_strdup_printf("%s — %s",
+        factory ? GST_OBJECT_NAME(factory) : GST_OBJECT_NAME(source), error->message);
+    report(app, message);
+}
+
 static gboolean message_received(GstBus *bus G_GNUC_UNUSED, GstMessage *msg, gpointer data)
 {
     App *app = data;
     switch (GST_MESSAGE_TYPE(msg)) {
     case GST_MESSAGE_ERROR: {
-        g_autoptr(GError) error = NULL;
-        gst_message_parse_error(msg, &error, NULL);
-        report(app, error->message);
+        report_error(app, msg);
         app->bus_watch = 0;
         finished(app, TRUE);
         return G_SOURCE_REMOVE;
@@ -64,13 +74,20 @@ static gboolean message_received(GstBus *bus G_GNUC_UNUSED, GstMessage *msg, gpo
         app->bus_watch = 0;
         finished(app, FALSE);
         return G_SOURCE_REMOVE;
+    case GST_MESSAGE_APPLICATION:
+        if (!app->stop_timeout && gst_message_has_name(msg, "theorur-icecast-connected"))
+            report(app, _("Streaming over TLS"));
+        break;
     case GST_MESSAGE_STATE_CHANGED:
         if (GST_MESSAGE_SRC(msg) == GST_OBJECT(app->pipeline) && !app->stop_timeout) {
             GstState state;
             gst_message_parse_state_changed(msg, NULL, &state, NULL);
             if (state == GST_STATE_PLAYING) {
                 const char *server = gtk_editable_get_text(GTK_EDITABLE(app->fields[SERVER]));
-                report(app, *server ? _("Streaming") : _("Running locally"));
+                if (!*server)
+                    report(app, _("Running locally"));
+                else if (!gtk_check_button_get_active(GTK_CHECK_BUTTON(app->fields[USE_TLS])))
+                    report(app, _("Streaming"));
             }
         }
         break;
@@ -99,8 +116,9 @@ void start_stream(App *app)
     if (gst_element_set_state(app->pipeline, GST_STATE_PLAYING) == GST_STATE_CHANGE_FAILURE) {
         g_autoptr(GstMessage) msg = gst_bus_pop_filtered(bus, GST_MESSAGE_ERROR);
         if (msg)
-            gst_message_parse_error(msg, &error, NULL);
-        report(app, error ? error->message : _("Could not start the pipeline."));
+            report_error(app, msg);
+        else
+            report(app, _("Could not start the pipeline."));
         finished(app, TRUE);
     }
 }

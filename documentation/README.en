@@ -19,10 +19,19 @@ See the top-level README for build instructions. The base and good plugin
 sets supply the encoders, muxers and Icecast sink. Install a video sink
 for previews and the appropriate capture plugin for your device.
 
+Icecast
+-------
+The source username defaults to source. Change it for a mount that requires
+a different login. Use TLS connects directly to the configured HTTPS port
+using libshout. Enter a hostname without a URL scheme, and use a certificate
+trusted by the system. TLS is off by default for existing profiles.
+
 Capture
 -------
-Test generates a moving ball and audio ticks. V4L2 uses ALSA or PulseAudio.
-Set the video device and audio input on the Capture page. Frame rates may
+Test generates a moving ball and audio ticks. For V4L2, choose ALSA,
+PulseAudio or OSS on the Capture page. Open each device dropdown to check
+for connected devices, or type a device ID. Switching audio backends resets
+the audio selection to the system default. Frame rates may
 be integers or fractions such as 30000/1001. Enter sizes as 640x480.
 
 Experimental inputs include FireWire DV, Blackmagic DeckLink and DVB
@@ -31,6 +40,10 @@ the bad and libav plugin sets and device-specific drivers.
 
 Output
 ------
+Choose an audio sample rate in Hz below the audio bitrate, or type a value.
+Grayed-out rates are incompatible with the bitrate and channel count.
+For 32 kbit/s stereo, try 24000 Hz.
+
 Choose a new recording filename under Output. Encoded recordings include
 both video and audio. Raw recordings contain headerless I420 frames at
 the selected dimensions and frame rate. These files can grow quickly.

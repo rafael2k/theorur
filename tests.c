@@ -22,6 +22,10 @@ static void profiles(void)
     g_assert_cmpstr(config[PUBLIC], ==, "yes");
     g_assert_cmpstr(config[PASSWORD], ==, "a=b ");
     g_assert_cmpstr(config[SERVER], ==, "");
+    g_assert_cmpstr(config[USERNAME], ==, "source");
+    g_assert_cmpstr(config[USE_TLS], ==, "0");
+    put(config, USERNAME, "studio");
+    put(config, USE_TLS, "1");
     g_free(config[DESCRIPTION]);
     config[DESCRIPTION] = g_strnfill(10000, 'a');
     g_assert_true(config_save(config, file, &error));
@@ -31,11 +35,34 @@ static void profiles(void)
     g_auto(GStrv) result = config_load(file, &error);
     g_assert_no_error(error);
     g_assert_true(g_strv_equal((const char *const *)config, (const char *const *)result));
+    g_assert_true(g_file_set_contents(path, "tls=invalid", -1, &error));
+    g_assert_null(config_load(file, &error));
+    g_assert_error(error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA);
+    g_clear_error(&error);
     g_assert_true(g_file_set_contents(path, "broken", -1, &error));
     g_assert_null(config_load(file, &error));
     g_assert_error(error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA);
     g_remove(path);
     g_rmdir(dir);
+}
+
+static void oss_profile(void)
+{
+    g_autoptr(GError) error = NULL;
+    g_autoptr(GFileIOStream) stream = NULL;
+    g_autoptr(GFile) file = g_file_new_tmp("theorur-XXXXXX", &stream, &error);
+    g_assert_no_error(error);
+    g_io_stream_close(G_IO_STREAM(stream), NULL, &error);
+    g_assert_no_error(error);
+    g_auto(GStrv) config = config_new();
+    put(config, INPUT, INPUT_OSS);
+    put(config, VIDEO_DEVICE, "/dev/v4l/by-id/custom");
+    put(config, AUDIO_DEVICE, "/dev/dsp4");
+    g_assert_true(config_save(config, file, &error));
+    g_auto(GStrv) loaded = config_load(file, &error);
+    g_assert_no_error(error);
+    g_assert_true(g_strv_equal((const char *const *)config, (const char *const *)loaded));
+    g_file_delete(file, NULL, NULL);
 }
 
 static void trial(void)
@@ -48,14 +75,35 @@ static void trial(void)
     g_assert_cmpstr(config[INPUT], ==, "Test");
     put(config, PREVIEW, "0");
     put(config, MOUNTPOINT, " //demo.ogv");
+    put(config, USERNAME, "studio");
     put(config, PASSWORD, "abc \" ! fakesink $%&");
     g_autoptr(GstElement) pipeline = pipeline_new(config, &error);
     g_assert_no_error(error);
     g_autoptr(GstElement) sink = gst_bin_get_by_name(GST_BIN(pipeline), "icecast");
-    g_autofree char *mount = NULL, *password = NULL;
-    g_object_get(sink, "mount", &mount, "password", &password, NULL);
+    g_autofree char *mount = NULL, *password = NULL, *username = NULL;
+    g_object_get(sink, "mount", &mount, "password", &password, "username", &username, NULL);
+    g_assert_cmpstr(username, ==, "studio");
     g_assert_cmpstr(mount, ==, "/demo.ogv");
     g_assert_cmpstr(password, ==, config[PASSWORD]);
+}
+
+static void icecast_tls(void)
+{
+    g_auto(GStrv) config = config_new();
+    put(config, SERVER, "localhost");
+    put(config, USE_TLS, "1");
+    put(config, PREVIEW, "0");
+    put(config, USERNAME, "studio");
+    put(config, PASSWORD, "demo");
+    for (int i = 0; formats[i]; i++) {
+        g_autoptr(GError) error = NULL;
+        put(config, FORMAT, formats[i]);
+        g_autoptr(GstElement) pipeline = pipeline_new(config, &error);
+        g_assert_no_error(error);
+        g_autoptr(GstElement) sink = gst_bin_get_by_name(GST_BIN(pipeline), "icecast");
+        g_assert_cmpstr(GST_OBJECT_NAME(gst_element_get_factory(sink)), ==, "appsink");
+        g_assert_nonnull(g_object_get_data(G_OBJECT(sink), "tls-connection"));
+    }
 }
 
 static void invalid(void)
@@ -79,6 +127,13 @@ static void capture(gconstpointer input)
 {
     g_auto(GStrv) v = config_new();
     put(v, INPUT, input);
+    put(v, VIDEO_DEVICE, "/dev/video42");
+    if (g_str_equal(input, INPUT_OSS))
+        put(v, AUDIO_DEVICE, "/dev/oss/example/pcmin0");
+    else if (g_str_equal(input, INPUT_ALSA))
+        put(v, AUDIO_DEVICE, "hw:2,1");
+    else if (g_str_equal(input, INPUT_PULSE))
+        put(v, AUDIO_DEVICE, "example.monitor");
     put(v, SERVER, "localhost");
     put(v, PREVIEW, "0");
     g_autoptr(GError) error = NULL;
@@ -87,6 +142,33 @@ static void capture(gconstpointer input)
         g_test_skip(error->message);
         return;
     }
+    g_assert_no_error(error);
+    g_assert_nonnull(pipeline);
+    if (g_str_has_prefix(input, "V4L2")) {
+        g_autoptr(GstElement) camera = gst_bin_get_by_name(GST_BIN(pipeline), "camera");
+        g_autoptr(GstElement) mic = gst_bin_get_by_name(GST_BIN(pipeline), "mic");
+        g_autofree char *video = NULL, *audio = NULL;
+        g_object_get(camera, "device", &video, NULL);
+        g_object_get(mic, "device", &audio, NULL);
+        g_assert_cmpstr(video, ==, v[VIDEO_DEVICE]);
+        g_assert_cmpstr(audio, ==, v[AUDIO_DEVICE]);
+    }
+}
+
+static void vorbis_settings(void)
+{
+    g_auto(GStrv) v = config_new();
+    g_autoptr(GError) error = NULL;
+    put(v, AUDIO_BITRATE, "32");
+    g_assert_null(pipeline_new(v, &error));
+    g_assert_error(error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT);
+    g_assert_nonnull(strstr(error->message, "24000"));
+    g_clear_error(&error);
+
+    put(v, CHANNELS, "1 - Mono");
+    put(v, PREVIEW, "0");
+    put(v, SERVER, "localhost");
+    g_autoptr(GstElement) pipeline = pipeline_new(v, &error);
     g_assert_no_error(error);
     g_assert_nonnull(pipeline);
 }
@@ -98,6 +180,11 @@ static void record(gconstpointer format)
     g_assert_no_error(error);
     g_auto(GStrv) v = config_new();
     put(v, FORMAT, format);
+    if (g_str_has_prefix(format, "Ogg")) {
+        put(v, VIDEO_BITRATE, "100");
+        put(v, AUDIO_BITRATE, "32");
+        put(v, SAMPLE_RATE, "24000");
+    }
     put(v, PREVIEW, "0");
     put(v, SIZE, "320x240");
     put(v, FPS, "30000/1001");
@@ -142,7 +229,10 @@ int main(int argc, char **argv)
     g_test_init(&argc, &argv, NULL);
     g_test_add_func("/config/profiles", profiles);
     g_test_add_func("/config/trial", trial);
+    g_test_add_func("/config/oss", oss_profile);
     g_test_add_func("/pipeline/invalid", invalid);
+    g_test_add_func("/pipeline/icecast-tls", icecast_tls);
+    g_test_add_func("/pipeline/vorbis-settings", vorbis_settings);
     g_test_add_data_func("/pipeline/ogg", formats[0], record);
     g_test_add_data_func("/pipeline/webm", formats[1], record);
     for (int i = 1; inputs[i]; i++) {

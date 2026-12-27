@@ -9,8 +9,13 @@ typedef enum {
     SERVER, PORT, MOUNTPOINT, PASSWORD, ENCODED_FILE, RAW_FILE,
     STREAM_NAME, DESCRIPTION, URL, GENRE, AUDIO_BITRATE, VIDEO_BITRATE,
     INPUT, FORMAT, CHANNELS, SAMPLE_RATE, FPS, SIZE, VIDEO_DEVICE,
-    AUDIO_DEVICE, PUBLIC, ADD_DATE, RECONNECT, PREVIEW, N_FIELDS
+    AUDIO_DEVICE, PUBLIC, ADD_DATE, RECONNECT, PREVIEW, USERNAME, USE_TLS, N_FIELDS
 } Field;
+
+/* These strings are stored in 0.6 profiles. */
+#define INPUT_ALSA  "V4L2 + Alsa"
+#define INPUT_PULSE "V4L2 + Pulse"
+#define INPUT_OSS   "V4L2 + OSS"
 
 extern const char *const inputs[];
 extern const char *const formats[];

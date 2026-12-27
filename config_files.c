@@ -5,7 +5,7 @@
 #include <string.h>
 
 const char *const inputs[] = {
-    "Test", "V4L2 + Alsa", "V4L2 + Pulse", "DVB", "Firewire", "Blackmagic", NULL
+    "Test", INPUT_ALSA, INPUT_PULSE, INPUT_OSS, "DVB", "Firewire", "Blackmagic", NULL
 };
 const char *const formats[] = { "Ogg/Theora/Vorbis", "WebM/VP8/Vorbis", NULL };
 const char *const channels[] = { "2 - Stereo", "1 - Mono", NULL };
@@ -14,7 +14,8 @@ static const char *const keys[] = {
     "server", "port", "mountpoint", "pass", "localdump_enc", "localdump_raw",
     "streamname", "description", "url", "genre", "aquality", "vquality",
     "input", "streamingtype", "achannel", "asamplerate", "vfps", "vsize",
-    "v4ldevice", "adevice", "public", "adddate", "reconnect", "showpreview"
+    "v4ldevice", "adevice", "public", "adddate", "reconnect", "showpreview",
+    "username", "tls"
 };
 G_STATIC_ASSERT(G_N_ELEMENTS(keys) == N_FIELDS);
 
@@ -23,7 +24,7 @@ GStrv config_new(void)
     const char *defaults[] = {
         "", "8000", "live.ogv", "", "", "", "", "", "", "", "96", "1000",
         inputs[0], formats[0], channels[0], "48000", "30", "640x480",
-        "/dev/video0", "default", "no", "0", "0", "1", NULL
+        "/dev/video0", "default", "no", "0", "0", "1", "source", "0", NULL
     };
     G_STATIC_ASSERT(G_N_ELEMENTS(defaults) == N_FIELDS + 1);
     GStrv values = g_new0(char *, N_FIELDS + 1);
@@ -73,6 +74,11 @@ GStrv config_load(GFile *file, GError **error)
         gboolean yes = g_str_equal(values[PUBLIC], "sim");
         g_free(values[PUBLIC]);
         values[PUBLIC] = g_strdup(yes ? "yes" : "no");
+    }
+    if (!g_str_equal(values[USE_TLS], "0") && !g_str_equal(values[USE_TLS], "1")) {
+        g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                            _("Invalid TLS setting. Use 1 for TLS or 0 for plain HTTP."));
+        return NULL;
     }
     if (!found || !g_strv_contains(inputs, values[INPUT]) ||
         !g_strv_contains(formats, values[FORMAT]) ||
