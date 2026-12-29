@@ -1,0 +1,32 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Theorur
+Upstream-Contact: Rafael Diniz <rafael@riseup.net>
+Source: https://github.com/rafael2k/theorur
+
+Files: *
+Copyright: 2006-2014, 2026 Rafael Diniz <rafael@riseup.net>
+License: GPL-3+
+
+Files: man/theorur.1
+Copyright: Rafael Diniz <rafael@riseup.net>
+License: GFDL-1.1+
+ Permission is granted to copy, distribute and/or modify this manual
+ under the terms of the GNU Free Documentation License, Version 1.1 or
+ any later version published by the Free Software Foundation.
+ .
+ On Debian systems the full text of the GNU Free Documentation License
+ version 1.1 is in /usr/share/common-licenses/GFDL-1.1.
+
+License: GPL-3+
+ This program is free software. You can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+ .
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY, without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ GNU General Public License for more details.
+ .
+ On Debian systems the full text of the GNU General Public License
+ version 3 is in /usr/share/common-licenses/GPL-3.

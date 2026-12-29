@@ -14,9 +14,12 @@ Copyright (C) 2006-2014  Rafael Diniz
     You should have received a copy of the GNU General Public License
     along with Theorur.  If not, see <http://www.gnu.org/licenses/>.
 
-Theorur streams to Icecast using GTK 4.10+, GLib 2.74+ and GStreamer 1.18+.
+Theorur streams to Icecast using GLib 2.74+ and GStreamer 1.18+.
+The desktop interface requires GTK 4.10+. To build only theorur-cli,
+run ./configure --disable-gui and make. Use ./theorur-cli --help to
+list options or ./theorur-cli studio.cfg to start a saved profile.
 See the top-level README for build instructions. The base and good plugin
-sets supply the encoders, muxers and Icecast sink. Install a video sink
+sets supply the original encoders, muxers and Icecast sink. Install a video sink
 for previews and the appropriate capture plugin for your device.
 
 Icecast
@@ -42,7 +45,11 @@ Output
 ------
 Choose an audio sample rate in Hz below the audio bitrate, or type a value.
 Grayed-out rates are incompatible with the bitrate and channel count.
-For 32 kbit/s stereo, try 24000 Hz.
+For 32 kbit/s stereo Vorbis, try 24000 Hz. Opus also works at 48000 Hz.
+
+For WebM with AV1 and Opus or Matroska with AV1 and AAC, install the
+GStreamer bad plugins. Matroska with VVC and AAC additionally requires
+a build with VVenC and GStreamer Video 1.26 or newer.
 
 Choose a new recording filename under Output. Encoded recordings include
 both video and audio. Raw recordings contain headerless I420 frames at

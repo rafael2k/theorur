@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later */
 #pragma once
 #include <gtk/gtk.h>
-#include "pipeline.h"
+#include "stream.h"
 
 typedef struct {
     GtkWindow *window;
@@ -10,8 +10,7 @@ typedef struct {
     GtkWidget *settings, *open, *start, *stop;
     GtkLabel *status;
     GtkTextView *details;
-    GstElement *pipeline;
-    guint bus_watch, retry, stop_timeout;
+    Stream stream;
     gboolean quitting;
 } App;
 

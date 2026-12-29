@@ -1,13 +1,48 @@
 # Theorur
 
-Theorur is a GTK 4 desktop application for streaming live video and audio to
-Icecast. You can preview a camera, record locally, or save a copy while
-broadcasting. GStreamer handles capture and encoding.
+Theorur streams live video and audio to Icecast from a GTK 4 desktop app
+or the terminal. Both use GStreamer to capture, encode and record.
+You can record locally or save a copy while broadcasting.
 
 [Download 0.7.0](https://github.com/rafael2k/theorur/releases/download/v0.7.0/theorur-0.7.0.tar.gz) ·
 [Release notes](https://github.com/rafael2k/theorur/releases/tag/v0.7.0) ·
 [Guia em português](documentation/README.pt_BR) ·
 [Report an issue](https://github.com/rafael2k/theorur/issues)
+
+The command-line app and the AV1, Opus, VVC and AAC options are available
+when [building from Git](#from-git). The 0.7.0 release predates these features.
+
+## Run from the terminal
+
+After building, record ten seconds of test video with stereo Opus audio.
+This works without a display, camera, microphone or server.
+
+```sh
+./theorur-cli --input test --format av1 --audio-bitrate 32 --sample-rate 48000 \
+    --record demo.webm --duration 10
+```
+
+List camera and microphone IDs with `./theorur-cli --list-devices`.
+To stream a camera with PulseAudio, put the source password on one line
+in a private file and use the TLS port supplied by your Icecast operator.
+
+```sh
+./theorur-cli --input pulse --video-device /dev/video0 --audio-device default \
+    --format av1 --server radio.example.org --port 8443 --mount /live.webm \
+    --tls --username source --password-file "$HOME/.icecast-source" --reconnect
+```
+
+You can also run a saved desktop profile. Options override the profile for
+this run. Preview stays off unless you add `--preview`.
+
+```sh
+./theorur-cli studio.cfg
+./theorur-cli studio.cfg --local --format webm --record rehearsal.webm --duration 30
+```
+
+Press **Ctrl+C** or send **SIGTERM** to finish the recording. Run
+`./theorur-cli --help` for all options. Use a new filename for each take
+or add `--timestamp`.
 
 ## Try it locally
 
@@ -33,12 +68,27 @@ beside **Video device** and **Audio device** to list connected devices.
 Reopen a list to refresh it, or type a device ID. Switching audio backends
 resets the audio device to the system default.
 
-On **Output**, choose the format and bitrates. Both formats use Vorbis audio.
+Choose the format on **Output** or pass `--format` to the CLI.
+The file extension alone does not select the encoder.
 
-| Format | Video codec | Example mount point |
-| --- | --- | --- |
-| Ogg | Theora | `/live.ogv` |
-| WebM | VP8 | `/live.webm` |
+| CLI format | Container | Video | Audio | Example mount point |
+| --- | --- | --- | --- | --- |
+| `ogg` (default) | Ogg | Theora | Vorbis | `/live.ogv` |
+| `webm` | WebM | VP8 | Vorbis | `/live.webm` |
+| `av1` | WebM | AV1 | Opus | `/live.webm` |
+| `av1-aac` | Matroska | AV1 | AAC | `/live.mkv` |
+| `vvc` | Matroska | VVC (H.266) | AAC | `/live.mkv` |
+
+VVC requires a build with VVenC. Encoding can take several seconds to
+start and finish. Test playback with your target player before going live.
+GStreamer 1.26 with `h266parse` and `avdec_h266` decoded our test recordings.
+FFmpeg 7.1 could read the AAC audio but did not recognize the VVC video
+in Matroska.
+
+```sh
+./theorur-cli --input test --format vvc --size 320x240 --fps 25 \
+    --video-bitrate 300 --record demo.mkv --duration 10
+```
 
 On **Icecast**, enter the connection details supplied by your server operator.
 
@@ -62,12 +112,12 @@ enabled, Theorur retries errors after five seconds and timestamps recordings.
 ### Choosing an audio sample rate
 
 Set **Audio channels** on **Capture**, then choose **Audio sample rate (Hz)**
-on **Output**. The menu grays out rates that Vorbis cannot encode at your
-selected bitrate and channel count. You can also type a rate in Hz.
+on **Output**. The menu grays out incompatible rates. You can also type
+a rate in Hz.
 
-For **32 kbit/s stereo**, choose **24000 Hz**. If you need **48000 Hz**,
-try **96 kbit/s stereo**. Open **Details** to review errors and connection
-status.
+For Vorbis, try **24000 Hz** at **32 kbit/s stereo** or **48000 Hz** at
+**96 kbit/s stereo**. Opus accepts 8000, 12000, 16000, 24000 and 48000 Hz.
+AAC supports common rates including 44100 and 48000 Hz.
 
 ## Profiles and recordings
 
@@ -83,17 +133,24 @@ status.
 
 ## Build and install
 
-Theorur uses Autotools, GTK 4.10+, GLib 2.74+, GStreamer 1.18+, libvorbis,
-and libshout 2.4.5+. ALSA development headers enable discovery of named
-ALSA devices.
+Theorur uses Autotools, GLib 2.74+, GStreamer 1.18+, libvorbis and
+libshout 2.4.5+. The desktop app also needs GTK 4.10+. ALSA development
+headers enable discovery of named ALSA devices.
 
 ### Debian 13 dependencies
 
 ```sh
 sudo apt install build-essential autoconf automake pkg-config gettext \
     libgtk-4-dev libgstreamer1.0-dev libvorbis-dev libasound2-dev libshout-dev \
-    gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-x gstreamer1.0-alsa
+    gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad \
+    gstreamer1.0-x gstreamer1.0-alsa
 ```
+
+The bad plugin set supplies `av1enc`, `voaacenc` and `h266parse` on Debian 13.
+For VVC, install `libgstreamer-plugins-base1.0-dev` (1.26+) and
+`libvvenc-dev` (1.14+) before configuring. VVenC may require a separate
+package source. For a CLI-only build you can omit `libgtk-4-dev` and
+`gstreamer1.0-x` if you do not need preview.
 
 ### From the release archive
 
@@ -129,12 +186,30 @@ make check
 ./theorur
 ```
 
+From Git, the default build also produces `./theorur-cli`. Use
+`./configure --disable-gui` for a CLI-only build and run `./theorur-cli --help`
+instead of `./theorur`. VVC is detected automatically. Pass `--enable-vvc`
+to require it or `--disable-vvc` to omit it.
+
 To install under `/usr/local`, run `sudo make install`. For packaging,
 configure with `./configure --prefix=/usr` and stage the installation with
 `make install DESTDIR="$PWD/stage"`.
 
 See the [English guide](documentation/README.en) for experimental capture
 inputs and Slackware packaging, or read the [changelog](documentation/CHANGES).
+
+### Build a Debian package
+
+On Debian 13, run these commands from the Git checkout to build and test
+the package in one step.
+
+```sh
+sudo apt build-dep .
+dpkg-buildpackage -us -uc -b
+```
+
+The resulting `.deb` files appear in the parent directory. See
+`debian/README.source` in the checkout for source package instructions.
 
 ## License
 

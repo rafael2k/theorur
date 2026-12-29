@@ -1,0 +1,17 @@
+#!/usr/bin/make -f
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+docdir = debian/theorur/usr/share/doc/theorur
+
+%:
+	dh $@ --builddirectory=build-debian
+
+override_dh_installchangelogs:
+	dh_installchangelogs documentation/CHANGES
+	# The 0.7.0 archive installed CHANGES directly in the documentation root.
+	rm -f $(docdir)/CHANGES $(docdir)/documentation/CHANGES $(docdir)/LICENSE
+	sed -i -e 's|(documentation/CHANGES)|(changelog.gz)|g' \
+	       -e 's|(LICENSE)|(copyright)|g' $(docdir)/README*
+
+override_dh_compress:
+	dh_compress -XREADME.md

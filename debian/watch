@@ -1,0 +1,4 @@
+version=4
+opts="searchmode=plain" \
+ https://api.github.com/repos/rafael2k/theorur/releases \
+ https://github.com/rafael2k/theorur/releases/download/v[^/]+/@PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@

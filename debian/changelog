@@ -1,0 +1,6 @@
+theorur (0.7.0-1) UNRELEASED; urgency=medium
+
+  * Package the GTK 4 and GStreamer 1.x release with debhelper and Autotools.
+  * Run the upstream configuration and streaming tests during the build.
+
+ -- Rafael Diniz <rafael@riseup.net>  Sun, 27 Dec 2026 19:40:00 +0000

@@ -15,9 +15,12 @@ Copyright (C) 2006-2014 Rafael Diniz
     along with Theorur.  If not, see <http://www.gnu.org/licenses/>.
 
 O Theorur transmite áudio e vídeo para o Icecast e permite gravar localmente.
-Requer GTK 4.10 ou superior, GLib 2.74 ou superior e GStreamer 1.18 ou
+Requer GLib 2.74 ou superior e GStreamer 1.18 ou
 superior com os conjuntos de plugins base e good. Consulte a lista de
-pacotes do Debian no README principal.
+pacotes do Debian no README principal. A interface gráfica requer GTK 4.10
+ou superior. Para compilar somente a versão de linha de comando, use
+./configure --disable-gui e make. Use ./theorur-cli --help para ver as
+opções ou ./theorur-cli estudio.cfg para iniciar um perfil salvo.
 
 Para compilar a partir do Git, execute
 
@@ -55,7 +58,12 @@ Gravação
 --------
 Em Saída, selecione ou digite a taxa de amostragem de áudio em Hz.
 As opções em cinza são incompatíveis com a taxa de bits e o número de
-canais escolhidos. Para estéreo a 32 kbit/s, experimente 24000 Hz.
+canais escolhidos. Para Vorbis estéreo a 32 kbit/s, experimente 24000 Hz.
+O Opus também aceita 48000 Hz.
+
+Para usar WebM com AV1 e Opus ou Matroska com AV1 e AAC, instale os
+plugins bad do GStreamer. Matroska com VVC e AAC também exige uma
+compilação com VVenC e GStreamer Video 1.26 ou superior.
 
 Em Saída, escolha o formato e um novo nome de arquivo. A gravação
 codificada inclui áudio e vídeo. O vídeo bruto contém quadros I420 sem

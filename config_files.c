@@ -7,7 +7,13 @@
 const char *const inputs[] = {
     "Test", INPUT_ALSA, INPUT_PULSE, INPUT_OSS, "DVB", "Firewire", "Blackmagic", NULL
 };
-const char *const formats[] = { "Ogg/Theora/Vorbis", "WebM/VP8/Vorbis", NULL };
+const char *const formats[] = {
+    FORMAT_OGG, FORMAT_VP8, FORMAT_AV1, FORMAT_AAC,
+#ifdef HAVE_VVENC
+    FORMAT_VVC,
+#endif
+    NULL
+};
 const char *const channels[] = { "2 - Stereo", "1 - Mono", NULL };
 
 static const char *const keys[] = {
@@ -80,6 +86,13 @@ GStrv config_load(GFile *file, GError **error)
                             _("Invalid TLS setting. Use 1 for TLS or 0 for plain HTTP."));
         return NULL;
     }
+#ifndef HAVE_VVENC
+    if (g_str_equal(values[FORMAT], FORMAT_VVC)) {
+        g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED,
+                            _("VVenC is unavailable in this build."));
+        return NULL;
+    }
+#endif
     if (!found || !g_strv_contains(inputs, values[INPUT]) ||
         !g_strv_contains(formats, values[FORMAT]) ||
         !g_strv_contains(channels, values[CHANNELS])) {

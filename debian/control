@@ -1,0 +1,45 @@
+Source: theorur
+Section: video
+Priority: optional
+Maintainer: Rafael Diniz <rafael@riseup.net>
+Build-Depends:
+ debhelper-compat (= 13),
+ gettext,
+ gstreamer1.0-alsa <!nocheck>,
+ gstreamer1.0-plugins-bad <!nocheck>,
+ gstreamer1.0-plugins-base (>= 1.18) <!nocheck>,
+ gstreamer1.0-plugins-good (>= 1.18) <!nocheck>,
+ libasound2-dev,
+ libglib2.0-dev (>= 2.74),
+ libgstreamer1.0-dev (>= 1.18),
+ libgstreamer-plugins-base1.0-dev (>= 1.26) <pkg.theorur.vvc>,
+ libgtk-4-dev (>= 4.10),
+ libshout-dev (>= 2.4.5),
+ libvorbis-dev,
+ libvvenc-dev (>= 1.14) <pkg.theorur.vvc>,
+ pkgconf,
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/rafael2k/theorur
+Vcs-Browser: https://github.com/rafael2k/theorur
+Vcs-Git: https://github.com/rafael2k/theorur.git
+
+Package: theorur
+Architecture: linux-any
+Depends:
+ ${misc:Depends},
+ ${shlibs:Depends},
+ gstreamer1.0-alsa,
+ gstreamer1.0-plugins-base (>= 1.18),
+ gstreamer1.0-plugins-good (>= 1.18),
+ gstreamer1.0-x | gstreamer1.0-gl,
+Recommends: ca-certificates, gstreamer1.0-plugins-bad
+Suggests: gstreamer1.0-libav
+Description: live video and audio streamer for Icecast
+ Theorur captures video from a V4L2 camera and audio from PulseAudio,
+ ALSA or OSS. Its GTK 4 interface lets you preview, record and broadcast
+ live streams with optional TLS and automatic reconnection.
+ .
+ GStreamer encodes Ogg streams with Theora video or WebM streams with VP8
+ video. Both formats use Vorbis audio. Local recording and preview work
+ without an Icecast server.

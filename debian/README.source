@@ -1,0 +1,27 @@
+Building Theorur on Debian 13
+=============================
+
+For a binary package, run these commands from the Git checkout.
+
+    sudo apt build-dep .
+    dpkg-buildpackage -us -uc -b
+
+The .deb files appear in the parent directory. The build runs the upstream
+tests without a camera, microphone, display or Icecast server.
+
+For VVC support in the Git build, install libvvenc-dev (1.14 or newer)
+and libgstreamer-plugins-base1.0-dev (1.26 or newer). The pkg.theorur.vvc
+build profile declares these extra dependencies. The release archive
+predates the CLI and the new codecs.
+
+For a source package, use the published Autotools tarball. The Git checkout
+includes documentation changes made after the 0.7.0 release. From the
+checkout, run the following commands with devscripts installed.
+
+    uscan --download-current-version --destdir ..
+    tar -C .. -xzf ../theorur_0.7.0.orig.tar.gz
+    cp -r debian ../theorur-0.7.0/
+    cd ../theorur-0.7.0
+    dpkg-buildpackage -us -uc -sa
+
+Use a fresh extraction directory and a clean debian/ directory.

@@ -1,0 +1,134 @@
+.TH THEORUR-CLI 1 "December 2026" "Theorur" "User Manuals"
+.SH NAME
+theorur-cli \- record or stream audio and video to Icecast from the terminal
+.SH SYNOPSIS
+.B theorur-cli
+.RI [ options ] " [profile]"
+.SH DESCRIPTION
+Run Theorur in the foreground without GTK.
+Choose a recording, an Icecast server, a preview, or any combination.
+Without a profile, the input defaults to a test pattern and audio ticks.
+Options override settings from a Theorur profile in any order.
+Preview is always off unless explicitly requested.
+Status and errors go to standard error.
+.PP
+Send SIGINT (Ctrl+C) or SIGTERM to finish the recording and exit.
+Existing files are never overwritten.
+.SH OPTIONS
+.TP
+.BR \-h ", " \-\-help
+Show all options and exit.
+.TP
+.BR \-V ", " \-\-version
+Print the version and exit.
+.TP
+.BI "\-c, \-\-config " FILE
+Load a profile instead of supplying its path as a positional argument.
+Profiles can contain a plain text password. Keep them private.
+.TP
+.BR \-l ", " \-\-list\-devices
+List V4L2 cameras and audio input IDs grouped by backend.
+.TP
+.BI "\-i, \-\-input " TYPE
+Use test, pulse, alsa, oss, dvb, firewire or blackmagic.
+The pulse, alsa and oss modes capture video from a V4L2 camera.
+.TP
+.BI "\-\-video\-device " PATH
+Select a camera, for example /dev/video0.
+.TP
+.BI "\-\-audio\-device " ID
+Select an audio source for the chosen backend.
+.TP
+.BI "\-\-size " WIDTHxHEIGHT
+Set video dimensions. The default is 640x480.
+.TP
+.BI "\-\-fps " RATE
+Set a frame rate such as 25 or 30000/1001. The default is 30.
+.TP
+.BI "\-\-channels " N
+Use 1 for mono or 2 for stereo (default).
+.TP
+.BI "\-\-sample\-rate " HZ
+Set the audio sample rate. The default is 48000.
+Opus accepts 8000, 12000, 16000, 24000 and 48000 Hz.
+.TP
+.BI "\-\-audio\-bitrate " KBPS
+Set the audio bitrate in kbit/s. The default is 96.
+For 32 kbit/s stereo Vorbis, try a sample rate of 24000 Hz.
+.TP
+.BI "\-\-video\-bitrate " KBPS
+Set the video bitrate in kbit/s. The default is 1000.
+.TP
+.BI "\-f, \-\-format " FORMAT
+Use ogg (Theora and Vorbis, default), webm (VP8 and Vorbis),
+av1 (WebM with AV1 and Opus), av1\-aac (Matroska with AV1 and AAC)
+or vvc (Matroska with H.266 and AAC).
+VVC requires a build with VVenC. Use even dimensions of at least 64x64.
+The filename does not select a format.
+.TP
+.BI "\-o, \-\-record " FILE
+Record encoded audio and video, optionally while streaming.
+.TP
+.BI "\-\-raw " FILE
+Record headerless I420 video without audio.
+.TP
+.B \-\-timestamp
+Append the local date and time before each recording's filename extension.
+.TP
+.B \-\-preview
+Open a video preview window. Requires a graphical display.
+.TP
+.BI "\-d, \-\-duration " SEC
+Stop after a positive whole number of seconds, including startup and retries.
+The default is to run until stopped.
+.TP
+.B \-\-local
+Disable the Icecast server in a profile for this run.
+.TP
+.BI "\-s, \-\-server " HOST
+Publish to an Icecast hostname without a URL scheme or path.
+.TP
+.BI "\-p, \-\-port " PORT
+Set the source port. The default is 8000.
+.TP
+.BI "\-m, \-\-mount " PATH
+Set the mount point. Without a profile the default is /live.ogv,
+/live.webm or /live.mkv according to the format.
+.TP
+.BI "\-u, \-\-username " USER
+Set the source username. The default is source.
+.TP
+.BI "\-\-password\-file " FILE
+Read a single UTF-8 line containing the Icecast source password.
+Use a private file to keep the password out of the command line.
+.TP
+.B \-\-tls
+Connect directly over HTTPS. Specify the server's TLS port.
+Certificate verification must succeed. There is no fallback to plain HTTP.
+.TP
+.BR \-\-reconnect ", " \-\-no\-reconnect
+Enable or disable retrying after streaming errors.
+Retries wait five seconds. Enabling retries also timestamps recordings.
+.TP
+.BR \-\-name ", " \-\-description ", " \-\-genre ", " \-\-url
+Each takes one argument setting the corresponding stream metadata.
+.TP
+.B \-\-public
+Request a public directory listing.
+.SH EXAMPLES
+Record five seconds of test video and audio.
+.PP
+.EX
+theorur-cli \-i test \-o demo.ogv \-d 5
+.EE
+.PP
+Use a saved profile to broadcast without a display.
+.PP
+.EX
+theorur-cli studio.cfg \-\-reconnect
+.EE
+.SH EXIT STATUS
+Zero on normal completion, 1 on a profile, file or pipeline error,
+and 2 on invalid command line usage.
+.SH SEE ALSO
+.BR theorur (1)

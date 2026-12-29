@@ -8,6 +8,7 @@
 /Makefile
 /Makefile.in
 /theorur
+/theorur-cli
 /test-theorur
 /theorur.mo
 /slack/
@@ -17,3 +18,12 @@
 *.log
 *.trs
 *~
+
+# Debian packaging
+/debian/.debhelper/
+/debian/autoreconf.after
+/debian/autoreconf.before
+/debian/debhelper-build-stamp
+/debian/files
+/debian/theorur/
+/debian/theorur.substvars

@@ -3,5 +3,5 @@
 #include <gst/gst.h>
 #include "config_files.h"
 
-gboolean icecast_tls_configure(GstElement *sink, GStrv values, int port, const char *mount,
-                               const char *username, gboolean webm, GError **error);
+gboolean icecast_configure(GstElement *sink, GStrv values, int port, const char *mount,
+                           const char *username, gboolean tls, GError **error);

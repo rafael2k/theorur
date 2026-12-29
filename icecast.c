@@ -3,7 +3,7 @@
 #include <glib/gi18n.h>
 #include <shout/shout.h>
 
-/* shout2send has no TLS property. For HTTPS, let libshout handle the
+/* shout2send lacks TLS and Matroska support. Let libshout handle the
  * Icecast protocol directly and use appsink's clock to pace the muxed data. */
 typedef struct {
     shout_t *client;
@@ -18,14 +18,14 @@ static void icecast_free(gpointer data)
     g_free(ice);
 }
 
-static gboolean connect_tls(GstElement *sink, Icecast *ice)
+static gboolean connect_source(GstElement *sink, Icecast *ice)
 {
     gint64 deadline = g_get_monotonic_time() + 5 * G_TIME_SPAN_SECOND;
     int status = shout_open(ice->client);
     while (status == SHOUTERR_BUSY || status == SHOUTERR_RETRY) {
         if (g_get_monotonic_time() >= deadline) {
             GST_ELEMENT_ERROR(sink, RESOURCE, OPEN_WRITE,
-                              ("%s", _("Icecast TLS connection timed out.")), (NULL));
+                              ("%s", _("Icecast connection timed out.")), (NULL));
             return FALSE;
         }
         g_usleep(10000);
@@ -33,7 +33,7 @@ static gboolean connect_tls(GstElement *sink, Icecast *ice)
     }
     if (status != SHOUTERR_CONNECTED && status != SHOUTERR_SUCCESS) {
         GST_ELEMENT_ERROR(sink, RESOURCE, OPEN_WRITE,
-                          (_("Icecast TLS connection failed — %s"), shout_get_error(ice->client)),
+                          (_("Icecast connection failed — %s"), shout_get_error(ice->client)),
                           (NULL));
         return FALSE;
     }
@@ -52,7 +52,7 @@ static GstFlowReturn send_sample(GstElement *sink, gpointer data)
     g_signal_emit_by_name(sink, "pull-sample", &sample);
     if (!sample)
         return GST_FLOW_FLUSHING;
-    if (!ice->connected && !connect_tls(sink, ice))
+    if (!ice->connected && !connect_source(sink, ice))
         return GST_FLOW_ERROR;
 
     GstBuffer *buffer = gst_sample_get_buffer(sample);
@@ -66,7 +66,7 @@ static GstFlowReturn send_sample(GstElement *sink, gpointer data)
     gst_buffer_unmap(buffer, &map);
     if (written < 0 || (gsize)written != length) {
         GST_ELEMENT_ERROR(sink, RESOURCE, WRITE,
-                          (_("Icecast TLS write failed — %s"), shout_get_error(ice->client)),
+                          (_("Icecast write failed — %s"), shout_get_error(ice->client)),
                           (NULL));
         return GST_FLOW_ERROR;
     }
@@ -78,8 +78,8 @@ static GstFlowReturn send_sample(GstElement *sink, gpointer data)
     return GST_FLOW_OK;
 }
 
-gboolean icecast_tls_configure(GstElement *sink, GStrv v, int port, const char *mount,
-                               const char *username, gboolean webm, GError **error)
+gboolean icecast_configure(GstElement *sink, GStrv v, int port, const char *mount,
+                           const char *username, gboolean tls, GError **error)
 {
     static gsize initialized;
     if (g_once_init_enter(&initialized)) {
@@ -87,14 +87,17 @@ gboolean icecast_tls_configure(GstElement *sink, GStrv v, int port, const char *
         g_once_init_leave(&initialized, 1);
     }
     shout_t *client = shout_new();
-    /* Require direct TLS. Never retry a failed handshake in cleartext. */
-    if (!client || shout_set_tls(client, SHOUT_TLS_RFC2818) ||
+    unsigned int format = g_str_equal(v[FORMAT], FORMAT_OGG) ? SHOUT_FORMAT_OGG :
+                          format_is_matroska(v[FORMAT]) ? SHOUT_FORMAT_MATROSKA :
+                          SHOUT_FORMAT_WEBM;
+    /* Require direct TLS when requested. Never retry a failed handshake in cleartext. */
+    if (!client || shout_set_tls(client, tls ? SHOUT_TLS_RFC2818 : SHOUT_TLS_DISABLED) ||
         shout_set_protocol(client, SHOUT_PROTOCOL_HTTP) ||
         shout_set_nonblocking(client, SHOUT_BLOCKING_NONE) ||
         shout_set_host(client, v[SERVER]) || shout_set_port(client, port) ||
         shout_set_mount(client, mount) || shout_set_user(client, username) ||
         shout_set_password(client, v[PASSWORD]) ||
-        shout_set_content_format(client, webm ? SHOUT_FORMAT_WEBM : SHOUT_FORMAT_OGG,
+        shout_set_content_format(client, format,
                                  SHOUT_USAGE_AUDIO | SHOUT_USAGE_VISUAL, NULL) ||
         shout_set_public(client, g_str_equal(v[PUBLIC], "yes")) ||
         shout_set_meta(client, SHOUT_META_NAME, v[STREAM_NAME]) ||
@@ -104,12 +107,12 @@ gboolean icecast_tls_configure(GstElement *sink, GStrv v, int port, const char *
         if (client)
             shout_free(client);
         g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_FAILED,
-                            _("Could not configure Icecast. Check TLS support in libshout."));
+                            _("Could not configure Icecast. Check the format and TLS support in libshout."));
         return FALSE;
     }
     Icecast *ice = g_new0(Icecast, 1);
     ice->client = client;
-    g_object_set_data_full(G_OBJECT(sink), "tls-connection", ice, icecast_free);
+    g_object_set_data_full(G_OBJECT(sink), "icecast-connection", ice, icecast_free);
     g_signal_connect(sink, "new-sample", G_CALLBACK(send_sample), ice);
     return TRUE;
 }

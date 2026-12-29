@@ -151,7 +151,7 @@ static void close_response(GObject *source, GAsyncResult *result, gpointer data)
 static gboolean close_window(GtkWindow *window, gpointer data)
 {
     App *app = data;
-    if (!app->pipeline && !app->retry)
+    if (!stream_active(&app->stream))
         return FALSE;
     if (!app->quitting) {
         const char *buttons[] = { _("Cancel"), _("Minimize"), _("Stop and quit"), NULL };
@@ -256,6 +256,7 @@ static void show_rates(GtkPopover *popup, App *app)
     gboolean known = g_ascii_string_to_unsigned(bitrate, 10, 8, 250, &kbps, NULL);
     guint index = gtk_drop_down_get_selected(GTK_DROP_DOWN(app->fields[CHANNELS]));
     int count = channels[index][0] - '0';
+    const char *format = formats[gtk_drop_down_get_selected(GTK_DROP_DOWN(app->fields[FORMAT]))];
     GtkWidget *list = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
     for (int i = 0; sample_rates[i]; i++) {
         int rate = sample_rates[i];
@@ -263,9 +264,10 @@ static void show_rates(GtkPopover *popup, App *app)
         g_autofree char *label = g_strdup_printf("%d Hz", rate);
         GtkWidget *button = gtk_button_new_with_label(label);
         gtk_widget_add_css_class(button, "flat");
-        if (known && !vorbis_supported(count, rate, kbps)) {
+        if ((known || g_str_equal(format, FORMAT_AV1)) &&
+            !audio_rate_supported(format, count, rate, known ? kbps : 0)) {
             gtk_widget_set_sensitive(button, FALSE);
-            gtk_widget_set_tooltip_text(button, _("Unavailable at this bitrate and channel count"));
+            gtk_widget_set_tooltip_text(button, _("Unavailable for these audio settings"));
         }
         g_object_set_data_full(G_OBJECT(button), "value", value, g_free);
         g_signal_connect_object(button, "clicked", G_CALLBACK(select_value), entry, 0);

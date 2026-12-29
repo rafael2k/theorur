@@ -1,3 +1,8 @@
+Unreleased
+  Add theorur-cli for headless recording and streaming with saved profiles.
+  Support WebM with AV1 and Opus and Matroska with AV1 or VVC and AAC.
+  Add optional VVenC encoding and a CLI-only Autotools build.
+
 0.7.0 (2026-12-27)
   Port the interface to GTK 4 and use GStreamer 1.x directly.
   Discover V4L2 cameras and PulseAudio, ALSA and OSS audio inputs.

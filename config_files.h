@@ -16,6 +16,16 @@ typedef enum {
 #define INPUT_ALSA  "V4L2 + Alsa"
 #define INPUT_PULSE "V4L2 + Pulse"
 #define INPUT_OSS   "V4L2 + OSS"
+#define FORMAT_OGG "Ogg/Theora/Vorbis"
+#define FORMAT_VP8 "WebM/VP8/Vorbis"
+#define FORMAT_AV1 "WebM/AV1/Opus"
+#define FORMAT_AAC "Matroska/AV1/AAC"
+#define FORMAT_VVC "Matroska/VVC/AAC"
+
+static inline gboolean format_is_matroska(const char *format)
+{
+    return g_str_equal(format, FORMAT_AAC) || g_str_equal(format, FORMAT_VVC);
+}
 
 extern const char *const inputs[];
 extern const char *const formats[];

@@ -1,27 +1,35 @@
-AM_CPPFLAGS = $(CORE_CFLAGS) $(ALSA_CFLAGS) -DLOCALEDIR='"$(localedir)"'
+AM_CPPFLAGS = $(CORE_CFLAGS) $(ALSA_CFLAGS) $(VVC_CFLAGS) -DLOCALEDIR='"$(localedir)"'
 AM_CFLAGS = -Wall -Wextra
-core_sources = config_files.c config_files.h pipeline.c pipeline.h devices.c devices.h icecast.c icecast.h
+core_sources = config_files.c config_files.h pipeline.c pipeline.h devices.c devices.h icecast.c icecast.h vvc.c vvc.h
 
-bin_PROGRAMS = theorur
-theorur_SOURCES = theorur.c interface.c interface.h $(core_sources)
+bin_PROGRAMS = theorur-cli
+stream_sources = stream.c stream.h $(core_sources)
+theorur_cli_SOURCES = cli.c $(stream_sources)
+theorur_cli_LDADD = $(CORE_LIBS) $(ALSA_LIBS) $(VVC_LIBS)
+dist_man_MANS = man/theorur-cli.1
+
+if BUILD_GUI
+bin_PROGRAMS += theorur
+theorur_SOURCES = theorur.c interface.c interface.h $(stream_sources)
 theorur_CPPFLAGS = $(AM_CPPFLAGS) $(GTK_CFLAGS)
-theorur_LDADD = $(GTK_LIBS) $(CORE_LIBS) $(ALSA_LIBS)
+theorur_LDADD = $(GTK_LIBS) $(CORE_LIBS) $(ALSA_LIBS) $(VVC_LIBS)
+dist_man_MANS += man/theorur.1
+desktopdir = $(datadir)/applications
+dist_desktop_DATA = theorur.desktop
+endif
 
 check_PROGRAMS = test-theorur
 test_theorur_SOURCES = tests.c $(core_sources)
-test_theorur_LDADD = $(CORE_LIBS) $(ALSA_LIBS)
-TESTS = $(check_PROGRAMS)
+test_theorur_LDADD = $(CORE_LIBS) $(ALSA_LIBS) $(VVC_LIBS)
+TESTS = $(check_PROGRAMS) test-cli.sh
 AM_TESTS_ENVIRONMENT = export G_TEST_SRCDIR='$(abs_srcdir)';
 
-dist_man_MANS = man/theorur.1
-desktopdir = $(datadir)/applications
-dist_desktop_DATA = theorur.desktop
 nobase_dist_doc_DATA = README.md LICENSE trial-config.cfg documentation/CHANGES \
     documentation/README.en documentation/README.pt_BR documentation/output.png
 ptbrdir = $(localedir)/pt_BR/LC_MESSAGES
 nodist_ptbr_DATA = theorur.mo
 CLEANFILES = theorur.mo
-EXTRA_DIST = po/pt_BR.po po/POTFILES documentation/LICENSE documentation/slack-desc
+EXTRA_DIST = test-cli.sh po/pt_BR.po po/POTFILES documentation/LICENSE documentation/slack-desc
 
 theorur.mo: $(srcdir)/po/pt_BR.po
 	$(AM_V_GEN)$(MSGFMT) --check -o $@ $<

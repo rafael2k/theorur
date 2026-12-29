@@ -6,7 +6,9 @@ theorur \- stream live video to Icecast and record locally
 .SH DESCRIPTION
 .B Theorur
 is a GTK 4 application that uses GStreamer to capture audio and video.
-It supports Ogg with Theora and Vorbis, and WebM with VP8 and Vorbis.
+It supports Ogg with Theora and Vorbis, WebM with VP8 and Vorbis
+or AV1 and Opus, and Matroska with AV1 or VVC video and AAC audio.
+VVC requires a build with VVenC.
 .PP
 Leave the server blank for local preview and recording.
 Select an input on the Capture page and choose a format on the Output page.
@@ -46,16 +48,16 @@ notice are preserved on all copies.
 --
 
 Theorur source code is free software; you can redistribute it and/or
-modify it under the terms of the GNU Public License as published by
+modify it under the terms of the GNU General Public License as published by
 the Free Software Foundation; either version 3 of the License, or (at
 your option) any later version.
 
 Theorur source code is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-Please refer to the GNU Public License for more details.
+Please refer to the GNU General Public License for more details.
 
-You should have received a copy of the GNU Public License along with
+You should have received a copy of the GNU General Public License along with
 this source code; if not, write to:
 Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139,
 USA.
@@ -64,4 +66,5 @@ USA.
 
 The most recent version of \fITheorur\fR can be obtained from its
 homepage at \fIhttps://github.com/rafael2k/theorur\fR.
-
+.SH SEE ALSO
+.BR theorur-cli (1)

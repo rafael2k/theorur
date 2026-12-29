@@ -87,6 +87,18 @@ static void trial(void)
     g_assert_cmpstr(password, ==, config[PASSWORD]);
 }
 
+/* New codecs are optional runtime plugins on older GStreamer installations. */
+static gboolean has_codec_plugins(const char *format)
+{
+    if (g_str_equal(format, FORMAT_OGG) || g_str_equal(format, FORMAT_VP8))
+        return TRUE;
+    g_autoptr(GstElementFactory) video = gst_element_factory_find(
+        g_str_equal(format, FORMAT_VVC) ? "h266parse" : "av1enc");
+    g_autoptr(GstElementFactory) audio = gst_element_factory_find(
+        g_str_equal(format, FORMAT_AV1) ? "opusenc" : "voaacenc");
+    return video && audio;
+}
+
 static void icecast_tls(void)
 {
     g_auto(GStrv) config = config_new();
@@ -96,13 +108,15 @@ static void icecast_tls(void)
     put(config, USERNAME, "studio");
     put(config, PASSWORD, "demo");
     for (int i = 0; formats[i]; i++) {
+        if (!has_codec_plugins(formats[i]))
+            continue;
         g_autoptr(GError) error = NULL;
         put(config, FORMAT, formats[i]);
         g_autoptr(GstElement) pipeline = pipeline_new(config, &error);
         g_assert_no_error(error);
         g_autoptr(GstElement) sink = gst_bin_get_by_name(GST_BIN(pipeline), "icecast");
         g_assert_cmpstr(GST_OBJECT_NAME(gst_element_get_factory(sink)), ==, "appsink");
-        g_assert_nonnull(g_object_get_data(G_OBJECT(sink), "tls-connection"));
+        g_assert_nonnull(g_object_get_data(G_OBJECT(sink), "icecast-connection"));
     }
 }
 
@@ -173,8 +187,29 @@ static void vorbis_settings(void)
     g_assert_nonnull(pipeline);
 }
 
+static void audio_settings(void)
+{
+    g_assert_true(audio_rate_supported(FORMAT_AV1, 2, 48000, 32));
+    g_assert_false(audio_rate_supported(FORMAT_AV1, 2, 44100, 32));
+    g_assert_true(audio_rate_supported(FORMAT_AAC, 2, 44100, 96));
+    g_assert_false(audio_rate_supported(FORMAT_AAC, 2, 44000, 96));
+}
+
+static gboolean has_id(const char *data, gsize length, const char *id)
+{
+    gsize n = strlen(id);
+    for (gsize i = 0; i + n <= length; i++)
+        if (!memcmp(data + i, id, n))
+            return TRUE;
+    return FALSE;
+}
+
 static void record(gconstpointer format)
 {
+    if (!has_codec_plugins(format)) {
+        g_test_skip("Optional GStreamer codec plugins unavailable");
+        return;
+    }
     g_autoptr(GError) error = NULL;
     g_autofree char *dir = g_dir_make_tmp("theorur-XXXXXX", &error);
     g_assert_no_error(error);
@@ -213,6 +248,14 @@ static void record(gconstpointer format)
     g_assert_cmpuint(length, >, 1000);
     const char *magic = g_str_has_prefix(format, "Ogg") ? "OggS" : "\x1a\x45\xdf\xa3";
     g_assert_cmpmem(data, 4, magic, 4);
+    if (!g_str_equal(format, FORMAT_OGG)) {
+        const char *video_id = g_str_equal(format, FORMAT_VVC) ? "V_MPEGI/ISO/VVC" :
+                               g_str_equal(format, FORMAT_VP8) ? "V_VP8" : "V_AV1";
+        const char *audio_id = g_str_equal(format, FORMAT_AV1) ? "A_OPUS" :
+                               g_str_equal(format, FORMAT_VP8) ? "A_VORBIS" : "A_AAC";
+        g_assert_true(has_id(data, length, video_id));
+        g_assert_true(has_id(data, length, audio_id));
+    }
     GStatBuf info;
     g_assert_cmpint(g_stat(v[RAW_FILE], &info), ==, 0);
     g_assert_cmpint(info.st_size, >=, 320 * 240 * 3 / 2);
@@ -233,8 +276,14 @@ int main(int argc, char **argv)
     g_test_add_func("/pipeline/invalid", invalid);
     g_test_add_func("/pipeline/icecast-tls", icecast_tls);
     g_test_add_func("/pipeline/vorbis-settings", vorbis_settings);
-    g_test_add_data_func("/pipeline/ogg", formats[0], record);
-    g_test_add_data_func("/pipeline/webm", formats[1], record);
+    g_test_add_func("/pipeline/audio-settings", audio_settings);
+    g_test_add_data_func("/pipeline/ogg", FORMAT_OGG, record);
+    g_test_add_data_func("/pipeline/webm", FORMAT_VP8, record);
+    g_test_add_data_func("/pipeline/av1-opus", FORMAT_AV1, record);
+    g_test_add_data_func("/pipeline/av1-aac", FORMAT_AAC, record);
+#ifdef HAVE_VVENC
+    g_test_add_data_func("/pipeline/vvc-aac", FORMAT_VVC, record);
+#endif
     for (int i = 1; inputs[i]; i++) {
         g_autofree char *path = g_strconcat("/capture/", inputs[i], NULL);
         g_test_add_data_func(path, inputs[i], capture);
